@@ -101,10 +101,6 @@ export class PlaylistComponent implements OnInit {
     this.ScrollToTop();
   }
 
-  // ngOnDestroy(): void {
-  //   clearInterval(this.currentTimeInterval);
-  // }
-
   startCurrentTimeInterval() {
     this.currentTimeInterval = setInterval(() => {
       if (this.isPlaying) {
@@ -232,7 +228,6 @@ export class PlaylistComponent implements OnInit {
       this.router.events.pipe(
         filter(event => event instanceof NavigationEnd)
       ).subscribe(() => {
-        // Scroll to the top after route change
         window.scrollTo(0, 0);
       });
     }
