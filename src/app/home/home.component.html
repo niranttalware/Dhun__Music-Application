@@ -5,16 +5,13 @@
   </div>
 </mat-toolbar>
 
-<!-- <button mat-button (click)="loadLocalSongs()">Load Local Songs</button> -->
-
-
 
 <!-- Menu -->
 <button mat-icon-button class="listmenu" (click)="toggleMenu()">
   <mat-icon>menu</mat-icon>
 </button>
 
-<!-- Sidebar Menu (Initially hidden) -->
+<!-- Sidebar Menu -->
 <div class="sidebar" [class.open]="isMenuOpen">
   <button mat-button (click)="scrollToPlaylist()">Playlist</button>
 </div>
