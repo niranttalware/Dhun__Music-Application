@@ -109,7 +109,7 @@ img { display: block; }
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "side main" "bar bar";
 }
-.sidebar { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.sidebar { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
 .side-card { background: var(--panel); border-radius: var(--radius); padding: 8px 12px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 12px 12px 14px; font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
 .brand-logo { width: 32px; height: 32px; border-radius: 8px; flex: none; }
@@ -117,8 +117,13 @@ img { display: block; }
 .nav-item:hover, .nav-item.active { color: #fff; }
 button.nav-item { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; }
 .nav-item.install { color: var(--green); }
+/* The tab-bar copy of "Install app" is for phones only; wider screens use the slim button under the library. */
+.nav-card .nav-item.install { display: none; }
+.side-install { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; width: 100%; padding: 10px 12px; border: 1px solid rgba(255, 159, 28, .35); border-radius: var(--radius); background: var(--panel); color: var(--green); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s; }
+.side-install:hover { background: var(--card-hover); }
+.side-install .mat-icon { font-size: 22px; width: 22px; height: 22px; }
 .nav-item .mat-icon { font-size: 26px; width: 26px; height: 26px; }
-.lib-card { flex: 1; min-height: 0; overflow-y: auto; padding-top: 12px; }
+.lib-card { flex: 1; min-height: 220px; overflow-y: auto; padding-top: 12px; }
 .lib-head { display: flex; align-items: center; gap: 14px; padding: 4px 12px 14px; color: var(--muted); font-weight: 700; font-size: 15px; }
 .lib-item { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 6px; }
 .lib-item:hover { background: var(--card-hover); }
@@ -460,6 +465,7 @@ section { margin-bottom: 36px; }
   .brand, .nav-item, .lib-head { justify-content: center; padding-left: 0; padding-right: 0; }
   .nav-item { gap: 0; }
   .lib-item { justify-content: center; padding: 6px 0; }
+  .side-install { padding: 10px 0; }
   .bar { grid-template-columns: minmax(150px, 1fr) minmax(260px, 1.4fr) minmax(120px, .8fr); gap: 10px; }
   .range.volume { width: 72px; }
   .bar-right .icon-btn:first-child { display: none; }
@@ -477,9 +483,11 @@ section { margin-bottom: 36px; }
   .main { border-radius: 0; background: linear-gradient(180deg, #191633 0, var(--panel) 320px); }
 
   /* bottom tab bar */
-  .sidebar { flex-direction: row; background: linear-gradient(0deg, var(--bg) 60%, rgba(10, 9, 24, .92)); padding-bottom: env(safe-area-inset-bottom); }
+  .sidebar { flex-direction: row; overflow: visible; background: linear-gradient(0deg, var(--bg) 60%, rgba(10, 9, 24, .92)); padding-bottom: env(safe-area-inset-bottom); }
   .side-card { flex: 1; padding: 2px 4px; background: transparent; }
   .side-card.lib-card, .brand { display: none; }
+  .side-install { display: none; }
+  .nav-card .nav-item.install { display: flex; }
   .nav-card { display: flex; justify-content: space-around; }
   .nav-item, button.nav-item { flex: 1; flex-direction: column; justify-content: center; gap: 2px; width: auto; padding: 8px 4px 6px; font-size: 11px; font-weight: 600; text-align: center; }
   .nav-item .mat-icon { font-size: 26px; width: 26px; height: 26px; }

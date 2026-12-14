@@ -29,6 +29,11 @@
         <div class="label"><b>{{ p.name }}</b><small>Playlist · {{ p.songCount }} {{ p.songCount === 1 ? 'song' : 'songs' }}</small></div>
       </a>
     </div>
+
+    <!-- desktop / tablet: a slim button under the library, so it never squeezes the playlists -->
+    <button *ngIf="canInstall" type="button" class="side-install" (click)="install()" title="Install app">
+      <mat-icon>install_desktop</mat-icon><span class="label">Install app</span>
+    </button>
   </nav>
 
   <main class="main" id="main"><router-outlet></router-outlet></main>
