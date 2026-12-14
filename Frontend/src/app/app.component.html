@@ -1,0 +1,37 @@
+<div class="shell" [class.np-open]="onPlayer" [class.has-song]="hasSong$ | async">
+  <nav class="sidebar" aria-label="Main">
+    <div class="side-card nav-card">
+      <a class="brand" routerLink="/">
+        <img class="brand-logo" src="favicon.svg" alt="" width="32" height="32">
+        <span class="label">Dhun <small class="brand-dev" lang="hi">धुन</small></span>
+      </a>
+      <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" title="Home">
+        <mat-icon>home</mat-icon><span class="label">Home</span>
+      </a>
+      <a class="nav-item" routerLink="/" [queryParams]="{ search: 1 }" title="Search">
+        <mat-icon>search</mat-icon><span class="label">Search</span>
+      </a>
+      <a class="nav-item" [routerLink]="['/playlist', recentsName]" routerLinkActive="active" title="Recents">
+        <mat-icon>history</mat-icon><span class="label">Recents</span>
+      </a>
+      <a class="nav-item" [routerLink]="['/playlist', likedName]" routerLinkActive="active" title="Liked Songs">
+        <mat-icon>favorite</mat-icon><span class="label">Liked Songs</span>
+      </a>
+      <button *ngIf="canInstall" type="button" class="nav-item install" (click)="install()" title="Install app">
+        <mat-icon>install_desktop</mat-icon><span class="label">Install app</span>
+      </button>
+    </div>
+
+    <div class="side-card lib-card">
+      <div class="lib-head"><mat-icon>library_music</mat-icon><span class="label">Your Library</span></div>
+      <a class="lib-item" *ngFor="let p of playlists" [routerLink]="['/playlist', p.name]" routerLinkActive="active" [title]="p.name">
+        <img appCover [src]="p.imageUrl" alt="" loading="lazy">
+        <div class="label"><b>{{ p.name }}</b><small>Playlist · {{ p.songCount }} {{ p.songCount === 1 ? 'song' : 'songs' }}</small></div>
+      </a>
+    </div>
+  </nav>
+
+  <main class="main" id="main"><router-outlet></router-outlet></main>
+
+  <app-player-bar></app-player-bar>
+</div>

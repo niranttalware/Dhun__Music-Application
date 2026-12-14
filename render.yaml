@@ -1,0 +1,31 @@
+# Render Blueprint: creates the backend web service. Secrets are entered in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: dhun-api
+    runtime: node
+    rootDir: Backend
+    plan: starter          # use "free" to test (it sleeps after 15 min idle)
+    buildCommand: npm install
+    startCommand: node index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: B2_KEY_ID
+        sync: false
+      - key: B2_APPLICATION_KEY
+        sync: false
+      - key: B2_BUCKET
+        sync: false
+      - key: B2_ENDPOINT
+        sync: false
+      - key: B2_FREE_GB
+        value: "10"

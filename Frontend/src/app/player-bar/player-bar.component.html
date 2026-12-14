@@ -1,0 +1,59 @@
+<footer class="bar" *ngIf="vm$ | async as vm" [style.--dx.px]="dx" [class.settling]="settling"
+        (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)" (touchend)="onTouchEnd()" (touchcancel)="onTouchEnd()">
+  <ng-container *ngIf="vm.song as song">
+    <!-- now playing (on phones the whole left side opens the full player) -->
+    <div class="bar-left" (click)="expandOnMobile()">
+      <img appCover class="bar-cover" [src]="song.imageUrl" alt="" (click)="expand()">
+      <div class="bar-meta">
+        <a class="bar-title" (click)="expand()">{{ song.name }}</a>
+        <span class="bar-artist">{{ song.artist }}</span>
+      </div>
+      <button *ngIf="player.canLike(song)" type="button" class="icon-btn like"
+              [class.active]="vm.liked.has(song.id)" (click)="$event.stopPropagation(); player.toggleLike(song)"
+              [attr.aria-label]="vm.liked.has(song.id) ? 'Remove from Liked Songs' : 'Save to Liked Songs'">
+        <mat-icon>{{ vm.liked.has(song.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+      </button>
+    </div>
+
+    <!-- controls + seek -->
+    <div class="bar-center">
+      <div class="controls">
+        <button type="button" class="icon-btn hide-sm" [class.active]="vm.shuffle" (click)="player.toggleShuffle()"
+                [attr.aria-label]="vm.shuffle ? 'Disable shuffle' : 'Enable shuffle'" [title]="vm.shuffle ? 'Disable shuffle' : 'Enable shuffle'">
+          <mat-icon>shuffle</mat-icon>
+        </button>
+        <button type="button" class="icon-btn hide-sm" (click)="player.previous()" aria-label="Previous" title="Previous"><mat-icon>skip_previous</mat-icon></button>
+        <button type="button" class="play-btn" [class.loading]="vm.buffering && vm.playing" (click)="player.togglePlayPause()"
+                [attr.aria-label]="vm.playing ? 'Pause' : 'Play'" [title]="vm.playing ? 'Pause' : 'Play'">
+          <mat-icon>{{ vm.playing ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
+        <button type="button" class="icon-btn" (click)="player.next()" aria-label="Next" title="Next"><mat-icon>skip_next</mat-icon></button>
+        <button type="button" class="icon-btn hide-sm" [class.active]="vm.repeat !== 'off'" (click)="player.toggleRepeat()"
+                [attr.aria-label]="repeatLabel(vm.repeat)" [title]="repeatLabel(vm.repeat)">
+          <mat-icon>{{ vm.repeat === 'one' ? 'repeat_one' : 'repeat' }}</mat-icon>
+        </button>
+      </div>
+      <div class="seek hide-sm">
+        <span class="time">{{ fmt(dragValue ?? vm.time) }}</span>
+        <input type="range" class="range" aria-label="Seek" min="0" [max]="vm.duration || 0" step="0.1"
+               [value]="dragValue ?? vm.time" [style.--pct]="pct(dragValue ?? vm.time, vm.duration) + '%'"
+               [disabled]="!vm.duration" (input)="onSeekInput($event)" (change)="onSeekCommit($event)">
+        <span class="time">{{ fmt(vm.duration) }}</span>
+      </div>
+    </div>
+
+    <!-- volume + queue -->
+    <div class="bar-right hide-sm">
+      <button type="button" class="icon-btn" (click)="expand()" aria-label="Now playing view" title="Now playing view"><mat-icon>queue_music</mat-icon></button>
+      <button type="button" class="icon-btn" (click)="player.toggleMute()" [attr.aria-label]="vm.muted ? 'Unmute' : 'Mute'" [title]="vm.muted ? 'Unmute' : 'Mute'">
+        <mat-icon>{{ vm.muted || vm.volume === 0 ? 'volume_off' : vm.volume < 0.5 ? 'volume_down' : 'volume_up' }}</mat-icon>
+      </button>
+      <input type="range" class="range volume" aria-label="Volume" min="0" max="1" step="0.01"
+             [value]="vm.muted ? 0 : vm.volume" [style.--pct]="(vm.muted ? 0 : vm.volume * 100) + '%'" (input)="onVolume($event)">
+      <button type="button" class="icon-btn" (click)="expand()" aria-label="Full screen" title="Full screen"><mat-icon>open_in_full</mat-icon></button>
+    </div>
+
+    <!-- phones: thin progress line under the mini player -->
+    <div class="mini-progress" aria-hidden="true"><i [style.width.%]="pct(vm.time, vm.duration)"></i></div>
+  </ng-container>
+</footer>

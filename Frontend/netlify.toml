@@ -1,0 +1,30 @@
+[build]
+  command = "node scripts/set-api.js && npm run build -- --configuration production"
+  publish = "www"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Single-page app: every path (e.g. /playlist/Chill%20Vibes) must open index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/ngsw.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/ngsw-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

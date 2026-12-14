@@ -1,0 +1,94 @@
+<div class="np" *ngIf="vm$ | async as vm">
+  <ng-container *ngIf="vm.song as song; else idle">
+    <img appCover class="np-bg" [src]="song.imageUrl" alt="">
+    <div class="np-shade"></div>
+
+    <div class="np-inner">
+      <div class="np-top">
+        <button type="button" class="icon-btn lg" (click)="back()" aria-label="Close Now Playing" title="Close"><mat-icon>keyboard_arrow_down</mat-icon></button>
+        <span class="np-from">Playing from <b>{{ song.playlist || (song.source === 'library' ? 'your library' : 'search') }}</b></span>
+        <button type="button" class="icon-btn lg" [matMenuTriggerFor]="npMenu" aria-label="More options"><mat-icon>more_vert</mat-icon></button>
+      </div>
+
+      <mat-menu #npMenu="matMenu" class="app-menu" xPosition="before">
+        <button mat-menu-item *ngIf="song.playlist" (click)="openPlaylist(song)"><mat-icon>queue_music</mat-icon><span>Go to playlist</span></button>
+        <button mat-menu-item *ngIf="player.canLike(song)" (click)="player.toggleLike(song)">
+          <mat-icon>{{ vm.liked.has(song.id) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
+          <span>{{ vm.liked.has(song.id) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
+        </button>
+        <button mat-menu-item (click)="share(song)"><mat-icon>share</mat-icon><span>Share</span></button>
+      </mat-menu>
+
+      <div class="np-grid">
+        <div class="np-art" [class.paused]="!vm.playing"><img appCover [src]="song.imageUrl" [alt]="song.name"></div>
+
+        <div class="np-side">
+          <span class="np-kind hide-sm">Now playing</span>
+          <div class="np-title-row">
+            <div class="np-titles">
+              <h1 [title]="song.name">{{ song.name }}</h1>
+              <p class="np-artist">{{ song.artist || 'Unknown artist' }}<ng-container *ngIf="year(song.year)"><span class="dot">•</span>{{ year(song.year) }}</ng-container></p>
+            </div>
+            <button *ngIf="player.canLike(song)" type="button" class="icon-btn lg np-like" [class.active]="vm.liked.has(song.id)" (click)="player.toggleLike(song)"
+                    [attr.aria-label]="vm.liked.has(song.id) ? 'Remove from Liked Songs' : 'Save to Liked Songs'">
+              <mat-icon>{{ vm.liked.has(song.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+            </button>
+          </div>
+
+          <div class="seek big">
+            <input type="range" class="range" aria-label="Seek" min="0" [max]="vm.duration || 0" step="0.1"
+                   [value]="dragValue ?? vm.time" [style.--pct]="pct(dragValue ?? vm.time, vm.duration) + '%'"
+                   [disabled]="!vm.duration" (input)="onSeekInput($event)" (change)="onSeekCommit($event)">
+            <div class="times"><span>{{ fmt(dragValue ?? vm.time) }}</span><span>{{ vm.duration ? '-' + fmt(vm.duration - (dragValue ?? vm.time)) : '0:00' }}</span></div>
+          </div>
+
+          <div class="controls big">
+            <button type="button" class="icon-btn lg" [class.active]="vm.shuffle" (click)="player.toggleShuffle()" aria-label="Shuffle"><mat-icon>shuffle</mat-icon></button>
+            <button type="button" class="icon-btn lg np-skip" (click)="player.previous()" aria-label="Previous"><mat-icon>skip_previous</mat-icon></button>
+            <button type="button" class="play-btn xl" [class.loading]="vm.buffering && vm.playing" (click)="player.togglePlayPause()" [attr.aria-label]="vm.playing ? 'Pause' : 'Play'">
+              <mat-icon>{{ vm.playing ? 'pause' : 'play_arrow' }}</mat-icon>
+            </button>
+            <button type="button" class="icon-btn lg np-skip" (click)="player.next()" aria-label="Next"><mat-icon>skip_next</mat-icon></button>
+            <button type="button" class="icon-btn lg" [class.active]="vm.repeat !== 'off'" (click)="player.toggleRepeat()" [attr.aria-label]="'Repeat: ' + vm.repeat">
+              <mat-icon>{{ vm.repeat === 'one' ? 'repeat_one' : 'repeat' }}</mat-icon>
+            </button>
+          </div>
+
+          <div class="np-extra">
+            <button type="button" class="icon-btn" (click)="share(song)" aria-label="Share" title="Share"><mat-icon>share</mat-icon></button>
+            <span class="grow"></span>
+            <ng-container *ngIf="!touch">
+              <button type="button" class="icon-btn" (click)="player.toggleMute()" [attr.aria-label]="vm.muted ? 'Unmute' : 'Mute'">
+                <mat-icon>{{ vm.muted || vm.volume === 0 ? 'volume_off' : vm.volume < 0.5 ? 'volume_down' : 'volume_up' }}</mat-icon>
+              </button>
+              <input type="range" class="range volume" aria-label="Volume" min="0" max="1" step="0.01"
+                     [value]="vm.muted ? 0 : vm.volume" [style.--pct]="(vm.muted ? 0 : vm.volume * 100) + '%'" (input)="onVolume($event)">
+            </ng-container>
+            <button type="button" class="icon-btn" (click)="showQueue()" aria-label="Queue" title="Queue"><mat-icon>queue_music</mat-icon></button>
+          </div>
+        </div>
+      </div>
+
+      <section class="up-next" #queue *ngIf="upNext$ | async as next">
+        <div class="q-panel" *ngIf="next.length">
+          <div class="q-head"><h2>Next in queue</h2><span>{{ next.length }}{{ next.length >= 50 ? '+' : '' }} songs</span></div>
+          <div class="q-row" *ngFor="let s of next.slice(0, 30); let i = index" role="button" tabindex="0"
+               (click)="playUpNext(s)" (keydown.enter)="playUpNext(s)">
+            <img appCover [src]="s.imageUrl" alt="" loading="lazy">
+            <span class="srow-text"><b>{{ s.name }}</b><small>{{ s.artist || 'Unknown artist' }}</small></span>
+            <mat-icon class="q-play">play_arrow</mat-icon>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+
+  <ng-template #idle>
+    <div class="empty np-idle">
+      <mat-icon>music_note</mat-icon>
+      <h3>Nothing is playing</h3>
+      <p>Pick a song and it will show up here.</p>
+      <a class="btn" routerLink="/">Browse music</a>
+    </div>
+  </ng-template>
+</div>
