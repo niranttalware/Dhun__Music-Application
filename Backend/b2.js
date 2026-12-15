@@ -34,15 +34,25 @@ const keyOf = (ref) => ref.slice(3);
 // The link is signed as of the start of the current UTC day, so it is IDENTICAL for the whole
 // day (and valid for at least 2 more days). That lets browsers cache covers and songs instead of
 // downloading them again on every page view - which also saves your free download allowance.
+// Signing is slow (about 4 ms per link, so ~2 s for a library of 500 covers) and the result is the same
+// all day, so each link is remembered until the UTC day changes.
+let signedDay = "";
+const signed = new Map(); // "b2:file.jpg" -> signed link
 async function resolveUrl(value) {
   if (!isB2Ref(value) || !enabled) return value;
   const signingDate = new Date();
   signingDate.setUTCHours(0, 0, 0, 0);
-  return getSignedUrl(
+  const day = signingDate.toISOString();
+  if (day !== signedDay) { signed.clear(); signedDay = day; }
+  const hit = signed.get(value);
+  if (hit) return hit;
+  const url = await getSignedUrl(
     client,
     new GetObjectCommand({ Bucket: B2_BUCKET, Key: keyOf(value), ResponseCacheControl: "public, max-age=86400" }),
     { expiresIn: 3 * 24 * 60 * 60, signingDate }
   );
+  signed.set(value, url);
+  return url;
 }
 
 const sizes = new Map();

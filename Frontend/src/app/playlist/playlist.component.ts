@@ -80,7 +80,7 @@ export class PlaylistComponent implements OnInit, OnDestroy {
     });
     this.music.getSongs().subscribe({
       next: (songs) => { this.allSongs = songs; this.loading = false; this.recompute(); },
-      error: () => { this.allSongs = []; this.loading = false; this.recompute(); },
+      error: () => { this.loading = false; this.recompute(); }, // keep the saved copy if the server is slow or down
     });
     this.scroller = typeof document !== 'undefined' ? document.querySelector('.main') : null;
     this.zone.runOutsideAngular(() => this.scroller?.addEventListener('scroll', this.onScroll, { passive: true }));

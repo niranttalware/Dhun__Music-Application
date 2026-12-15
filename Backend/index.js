@@ -17,7 +17,15 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || true }));
 app.use(express.json());
 
 init()
-  .then(() => console.log("Connected to PostgreSQL"))
+  .then(async () => {
+    console.log("Connected to PostgreSQL");
+    // Sign every cover once at start-up, so the first visitor does not wait for it.
+    try {
+      const { rows } = await pool.query("SELECT image_url FROM songs WHERE image_url <> ''");
+      await Promise.all(rows.map((r) => b2.resolveUrl(r.image_url)));
+      console.log(`Warmed ${rows.length} cover links`);
+    } catch (err) { console.error("Warm-up skipped:", err.message); }
+  })
   .catch((err) => console.error("PostgreSQL connection error:", err.message));
 
 // Shape every song the same way for the frontend (always has a string `id`).

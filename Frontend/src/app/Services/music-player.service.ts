@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, take } from 'rxjs';
 import { MusicService } from './music.service';
 import { songKey } from '../utils';
 
@@ -368,7 +368,7 @@ export class MusicPlayerService {
     this.autoplaying = true;
     const stop = () => { this.autoplaying = false; this.endQueue(auto); };
     if (!last) return stop();
-    this.music.getSongs().subscribe({
+    this.music.getSongs().pipe(take(1)).subscribe({
       next: (list) => {
         this.autoplaying = false;
         const have = new Set(this.queue.map(songKey));
@@ -432,7 +432,7 @@ export class MusicPlayerService {
     if (song.source === 'library' && !this.retried.has(key)) {
       this.retried.add(key);
       const at = this.time.value;
-      this.music.getSongs().subscribe({
+      this.music.getSongs(true).subscribe({
         next: (list) => {
           const fresh = list.find((s) => String(s.id) === String(song.id));
           if (!fresh) return this.fail(song);
@@ -554,7 +554,7 @@ export class MusicPlayerService {
    */
   private refreshSavedSongs() {
     if (!this.queue.some((s) => s?.source === 'library')) return;
-    this.music.getSongs().subscribe({
+    this.music.getSongs(true).subscribe({
       next: (list) => {
         const byId = new Map(list.map((s) => [String(s.id), s]));
         const cur = this.song.value;

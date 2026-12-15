@@ -159,7 +159,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
     this.music.getSongs().subscribe({
       next: (songs) => { this.songs = songs; this.loading = false; this.buildShelves(); this.buildRecent(); },
-      error: () => { this.error = true; this.loading = false; },
+      error: () => { if (!this.songs.length) this.error = true; this.loading = false; }, // keep the saved copy on screen if the server is slow or down
     });
   }
 

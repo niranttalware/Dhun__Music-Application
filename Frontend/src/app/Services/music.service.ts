@@ -1,6 +1,6 @@
 import { Injectable, isDevMode } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { COVER_FALLBACK } from '../utils';
 import { PlaylistMeta } from '../playlists';
 import { API_URL } from '../api-base';
@@ -14,18 +14,60 @@ const API_BASE = isDevMode() ? 'http://localhost:3000' : API_URL;
 export class MusicService {
   constructor(private http: HttpClient) {}
 
-  /** Songs from your own library (MongoDB metadata). */
-  getSongs(): Observable<any[]> {
-    return this.http
-      .get<any[]>(`${API_BASE}/api/songs`)
-      .pipe(map((list) => list.map((s) => ({ ...s, imageUrl: s.imageUrl || COVER_FALLBACK }))));
+  /*
+   * The library does not change while someone is browsing, so it is kept instead of being downloaded again
+   * on every page:
+   *  - fresh copy in memory (under 2 minutes old): used straight away, no request;
+   *  - otherwise a copy saved in the browser from an earlier visit is shown at once while the server is asked
+   *    for the latest (so the app opens instantly even when the free server is still waking up);
+   *  - `force` always asks the server and waits (used when a song link may have expired).
+   * The saved copy is only trusted for 2 days: the cover links inside it are valid for 3.
+   */
+  private memory = new Map<string, { at: number; value: any }>();
+  private static readonly FRESH_MS = 2 * 60 * 1000;
+  private static readonly SAVED_MS = 2 * 24 * 60 * 60 * 1000;
+
+  private cached<T>(key: string, url: string, shape: (list: any[]) => T[], force: boolean): Observable<T[]> {
+    return new Observable<T[]>((sub) => {
+      const mem = this.memory.get(key);
+      if (!force && mem && Date.now() - mem.at < MusicService.FRESH_MS) {
+        sub.next(mem.value); sub.complete();
+        return;
+      }
+      if (!force) {
+        const saved = this.readSaved<T>(key);
+        if (saved) sub.next(saved);
+      }
+      const req = this.http.get<any[]>(url).pipe(map(shape), tap((v) => this.keep(key, v))).subscribe({
+        next: (v) => sub.next(v),
+        error: (e) => sub.error(e),
+        complete: () => sub.complete(),
+      });
+      return () => req.unsubscribe();
+    });
   }
 
-  /** Playlists managed from the admin page. */
-  getPlaylists(): Observable<PlaylistMeta[]> {
-    return this.http
-      .get<PlaylistMeta[]>(`${API_BASE}/api/playlists`)
-      .pipe(map((list) => list.map((p) => ({ ...p, imageUrl: p.imageUrl || COVER_FALLBACK }))));
+  private keep(key: string, value: any) {
+    this.memory.set(key, { at: Date.now(), value });
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(`dhun.${key}`, JSON.stringify({ at: Date.now(), value })); } catch { /* storage full or blocked */ }
+  }
+
+  private readSaved<T>(key: string): T[] | null {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = JSON.parse(localStorage.getItem(`dhun.${key}`) || 'null');
+      return raw && Array.isArray(raw.value) && raw.value.length && Date.now() - raw.at < MusicService.SAVED_MS ? raw.value : null;
+    } catch { return null; }
+  }
+
+  /** Songs from your own library. May answer twice: the saved copy first, then the latest from the server. */
+  getSongs(force = false): Observable<any[]> {
+    return this.cached('songs', `${API_BASE}/api/songs`, (list) => list.map((s) => ({ ...s, imageUrl: s.imageUrl || COVER_FALLBACK })), force);
+  }
+
+  /** Playlists managed from the admin page (same saved-copy behaviour as the songs). */
+  getPlaylists(force = false): Observable<PlaylistMeta[]> {
+    return this.cached<PlaylistMeta>('playlists', `${API_BASE}/api/playlists`, (list) => list.map((p) => ({ ...p, imageUrl: p.imageUrl || COVER_FALLBACK })), force);
   }
 
   /** Songs from the online catalogue (Jamendo, proxied by the backend). */
