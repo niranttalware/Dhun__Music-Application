@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MusicPlayerService } from '../Services/music-player.service';
 import { songKey } from '../utils';
 
@@ -6,31 +6,40 @@ import { songKey } from '../utils';
 @Component({
   selector: 'app-song-row',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <div class="srow" *ngIf="player.status$ | async as st" [class.active]="isCurrent(st)" tabindex="0" role="button"
-         [attr.aria-label]="'Play ' + song.name" (click)="play(st)" (keydown.enter)="play(st)">
-      <span class="srow-art">
-        <img appCover [src]="song.imageUrl" alt="" loading="lazy">
-        <span class="srow-eq" *ngIf="isCurrent(st)"><span class="eq" [class.paused]="!st.playing"><i></i><i></i><i></i></span></span>
-      </span>
-      <span class="srow-text">
-        <b>{{ song.name }}</b>
-        <small><span class="src-tag" *ngIf="tag">{{ tag }}</span>{{ song.artist || 'Unknown artist' }}</small>
-      </span>
-      <button type="button" class="icon-btn srow-more" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
-              (keydown.enter)="$event.stopPropagation()" aria-label="More options">
-        <mat-icon>more_vert</mat-icon>
-      </button>
-    </div>
+    @if (player.status$ | async; as st) {
+      <div class="srow" [class.active]="isCurrent(st)" tabindex="0" role="button"
+        [attr.aria-label]="'Play ' + song.name" (click)="play(st)" (keydown.enter)="play(st)">
+        <span class="srow-art">
+          <img appCover [src]="song.imageUrl" alt="" loading="lazy">
+          @if (isCurrent(st)) {
+            <span class="srow-eq"><span class="eq" [class.paused]="!st.playing"><i></i><i></i><i></i></span></span>
+          }
+        </span>
+        <span class="srow-text">
+          <b>{{ song.name }}</b>
+          <small>@if (tag) {
+            <span class="src-tag">{{ tag }}</span>
+          }{{ song.artist || 'Unknown artist' }}</small>
+        </span>
+        <button type="button" class="icon-btn srow-more" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()" aria-label="More options">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </div>
+    }
     <mat-menu #menu="matMenu" class="app-menu">
       <button mat-menu-item (click)="player.playNext(song)"><mat-icon>playlist_play</mat-icon><span>Play next</span></button>
       <button mat-menu-item (click)="player.addToQueue(song)"><mat-icon>queue_music</mat-icon><span>Add to queue</span></button>
-      <button mat-menu-item *ngIf="player.canLike(song)" (click)="player.toggleLike(song)">
-        <mat-icon>{{ player.isLiked(song) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
-        <span>{{ player.isLiked(song) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
-      </button>
+      @if (player.canLike(song)) {
+        <button mat-menu-item (click)="player.toggleLike(song)">
+          <mat-icon>{{ player.isLiked(song) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
+          <span>{{ player.isLiked(song) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
+        </button>
+      }
     </mat-menu>
-  `,
+    `,
 })
 export class SongRowComponent {
   @Input({ required: true }) song: any;

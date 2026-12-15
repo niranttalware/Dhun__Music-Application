@@ -1,24 +1,34 @@
 <!-- Compact header: back button always, title + play once the hero scrolls away -->
-<header class="pl-bar" [class.solid]="scrolled" [style.--c]="color" *ngIf="status$ | async as st">
-  <button type="button" class="icon-btn pl-back" (click)="back()" aria-label="Back"><mat-icon>arrow_back</mat-icon></button>
-  <button type="button" class="pl-bar-play" (click)="playAll(st)" [disabled]="!songs.length"
-          [attr.aria-label]="playingHere(st) && st.playing ? 'Pause' : 'Play'">
-    <mat-icon>{{ playingHere(st) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
-  </button>
-  <span class="pl-bar-title">{{ name }}</span>
-</header>
+@if (status$ | async; as st) {
+  <header class="pl-bar" [class.solid]="scrolled" [style.--c]="color">
+    <button type="button" class="icon-btn pl-back" (click)="back()" aria-label="Back"><mat-icon>arrow_back</mat-icon></button>
+    <button type="button" class="pl-bar-play" (click)="playAll(st)" [disabled]="!songs.length"
+      [attr.aria-label]="playingHere(st) && st.playing ? 'Pause' : 'Play'">
+      <mat-icon>{{ playingHere(st) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
+    </button>
+    <span class="pl-bar-title">{{ name }}</span>
+  </header>
+}
 
 <div class="pl-top" [style.--c]="color">
   <section class="pl-hero">
     <div class="pl-cover">
-      <img *ngIf="imageUrl && !isLiked && !isRecents" appCover [src]="imageUrl" [alt]="name">
-      <div *ngIf="isLiked" class="liked-art"><mat-icon>favorite</mat-icon></div>
-      <div *ngIf="isRecents" class="liked-art recents-art"><mat-icon>history</mat-icon></div>
+      @if (imageUrl && !isLiked && !isRecents) {
+        <img appCover [src]="imageUrl" [alt]="name">
+      }
+      @if (isLiked) {
+        <div class="liked-art"><mat-icon>favorite</mat-icon></div>
+      }
+      @if (isRecents) {
+        <div class="liked-art recents-art"><mat-icon>history</mat-icon></div>
+      }
     </div>
     <div class="pl-info">
       <span class="pl-kind">{{ isRecents ? 'Your history' : 'Playlist' }}</span>
       <h1>{{ name }}</h1>
-      <p class="pl-desc" *ngIf="artistLine">{{ artistLine }}</p>
+      @if (artistLine) {
+        <p class="pl-desc">{{ artistLine }}</p>
+      }
       <p class="pl-meta">
         <img src="favicon.svg" alt=""><b>Dhun</b>
         <span class="dot">•</span>{{ base.length }} {{ base.length === 1 ? 'song' : 'songs' }}
@@ -26,85 +36,105 @@
     </div>
   </section>
 
-  <div class="pl-actions" *ngIf="status$ | async as st">
-    <div class="pl-tools">
-      <button type="button" class="icon-btn lg" [class.on]="findOpen" (click)="toggleFind()" aria-label="Find in playlist" title="Find in playlist">
-        <mat-icon>search</mat-icon>
+  @if (status$ | async; as st) {
+    <div class="pl-actions">
+      <div class="pl-tools">
+        <button type="button" class="icon-btn lg" [class.on]="findOpen" (click)="toggleFind()" aria-label="Find in playlist" title="Find in playlist">
+          <mat-icon>search</mat-icon>
+        </button>
+        <button type="button" class="pl-sort" [matMenuTriggerFor]="sortMenu" aria-label="Sort">
+          <span>{{ sortLabels[sort] }}</span><mat-icon>swap_vert</mat-icon>
+        </button>
+      </div>
+      <span class="grow"></span>
+      <button type="button" class="icon-btn lg" (click)="shuffleAll()" [disabled]="!songs.length" aria-label="Shuffle play" title="Shuffle play">
+        <mat-icon>shuffle</mat-icon>
       </button>
-      <button type="button" class="pl-sort" [matMenuTriggerFor]="sortMenu" aria-label="Sort">
-        <span>{{ sortLabels[sort] }}</span><mat-icon>swap_vert</mat-icon>
+      <button type="button" class="big-play" (click)="playAll(st)" [disabled]="!songs.length"
+        [attr.aria-label]="playingHere(st) && st.playing ? 'Pause' : 'Play'">
+        <mat-icon>{{ playingHere(st) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
       </button>
     </div>
-    <span class="grow"></span>
-    <button type="button" class="icon-btn lg" (click)="shuffleAll()" [disabled]="!songs.length" aria-label="Shuffle play" title="Shuffle play">
-      <mat-icon>shuffle</mat-icon>
-    </button>
-    <button type="button" class="big-play" (click)="playAll(st)" [disabled]="!songs.length"
-            [attr.aria-label]="playingHere(st) && st.playing ? 'Pause' : 'Play'">
-      <mat-icon>{{ playingHere(st) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
-    </button>
-  </div>
+  }
 
-  <div class="pl-find" *ngIf="findOpen">
-    <mat-icon>search</mat-icon>
-    <input #findBox type="search" [(ngModel)]="filter" (input)="recompute()" placeholder="Find in playlist" aria-label="Find in playlist">
-    <button type="button" class="icon-btn" (click)="toggleFind()" aria-label="Close"><mat-icon>close</mat-icon></button>
-  </div>
+  @if (findOpen) {
+    <div class="pl-find">
+      <mat-icon>search</mat-icon>
+      <input #findBox type="search" [(ngModel)]="filter" (input)="recompute()" placeholder="Find in playlist" aria-label="Find in playlist">
+      <button type="button" class="icon-btn" (click)="toggleFind()" aria-label="Close"><mat-icon>close</mat-icon></button>
+    </div>
+  }
 </div>
 
 <mat-menu #sortMenu="matMenu" class="app-menu">
-  <button mat-menu-item *ngFor="let k of sortKeys" (click)="setSort(k)">
-    <mat-icon>{{ sort === k ? 'check' : '' }}</mat-icon><span>{{ sortLabels[k] }}</span>
-  </button>
+  @for (k of sortKeys; track k) {
+    <button mat-menu-item (click)="setSort(k)">
+      <mat-icon>{{ sort === k ? 'check' : '' }}</mat-icon><span>{{ sortLabels[k] }}</span>
+    </button>
+  }
 </mat-menu>
 
-<div class="tracks" *ngIf="status$ | async as st">
-  <div class="track head" *ngIf="songs.length">
-    <span class="num">#</span><span>Title</span><span class="col-year">Year</span><span></span><span></span>
-  </div>
-
-  <div class="track" *ngFor="let s of songs; let i = index; trackBy: trackById"
-       [class.active]="isCurrent(st, s)" tabindex="0" (click)="play(s)" (keydown.enter)="play(s)">
-    <span class="num">
-      <span class="n">{{ i + 1 }}</span>
-      <mat-icon class="hover-play">{{ isCurrent(st, s) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
-      <span class="eq" *ngIf="isCurrent(st, s)" [class.paused]="!st.playing"><i></i><i></i><i></i></span>
-    </span>
-    <span class="t-main">
-      <img appCover [src]="s.imageUrl" alt="" loading="lazy">
-      <span class="t-text"><b>{{ s.name }}</b><small>{{ s.artist }}</small></span>
-    </span>
-    <span class="col-year">{{ year(s.year) }}</span>
-    <button *ngIf="isLiked || player.canLike(s)" type="button" class="icon-btn heart" [class.on]="player.isLiked(s)"
+@if (status$ | async; as st) {
+  <div class="tracks">
+    @if (songs.length) {
+      <div class="track head">
+        <span class="num">#</span><span>Title</span><span class="col-year">Year</span><span></span><span></span>
+      </div>
+    }
+    @for (s of songs; track trackById(i, s); let i = $index) {
+      <div class="track"
+        [class.active]="isCurrent(st, s)" tabindex="0" (click)="play(s)" (keydown.enter)="play(s)">
+        <span class="num">
+          <span class="n">{{ i + 1 }}</span>
+          <mat-icon class="hover-play">{{ isCurrent(st, s) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
+          @if (isCurrent(st, s)) {
+            <span class="eq" [class.paused]="!st.playing"><i></i><i></i><i></i></span>
+          }
+        </span>
+        <span class="t-main">
+          <img appCover [src]="s.imageUrl" alt="" loading="lazy">
+          <span class="t-text"><b>{{ s.name }}</b><small>{{ s.artist }}</small></span>
+        </span>
+        <span class="col-year">{{ year(s.year) }}</span>
+        @if (isLiked || player.canLike(s)) {
+          <button type="button" class="icon-btn heart" [class.on]="player.isLiked(s)"
             (click)="$event.stopPropagation(); player.toggleLike(s)" [attr.aria-label]="player.isLiked(s) ? 'Remove from Liked Songs' : 'Save to Liked Songs'">
-      <mat-icon>{{ player.isLiked(s) ? 'favorite' : 'favorite_border' }}</mat-icon>
-    </button>
-    <span class="heart-ph" *ngIf="!(isLiked || player.canLike(s))"></span>
-    <button type="button" class="icon-btn more" [matMenuTriggerFor]="songMenu" [matMenuTriggerData]="{ s: s }"
-            (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" aria-label="More options">
-      <mat-icon>more_vert</mat-icon>
-    </button>
+            <mat-icon>{{ player.isLiked(s) ? 'favorite' : 'favorite_border' }}</mat-icon>
+          </button>
+        }
+        @if (!(isLiked || player.canLike(s))) {
+          <span class="heart-ph"></span>
+        }
+        <button type="button" class="icon-btn more" [matMenuTriggerFor]="songMenu" [matMenuTriggerData]="{ s: s }"
+          (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" aria-label="More options">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </div>
+    }
+    <mat-menu #songMenu="matMenu" class="app-menu">
+      <ng-template matMenuContent let-s="s">
+        <button mat-menu-item (click)="player.playNext(s)"><mat-icon>playlist_play</mat-icon><span>Play next</span></button>
+        <button mat-menu-item (click)="player.addToQueue(s)"><mat-icon>queue_music</mat-icon><span>Add to queue</span></button>
+        @if (player.canLike(s)) {
+          <button mat-menu-item (click)="player.toggleLike(s)">
+            <mat-icon>{{ player.isLiked(s) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
+            <span>{{ player.isLiked(s) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
+          </button>
+        }
+      </ng-template>
+    </mat-menu>
+    @if (!loading && filter && !songs.length) {
+      <div class="empty">
+        <mat-icon>search_off</mat-icon>
+        <h3>No songs match “{{ filter }}”</h3>
+      </div>
+    }
+    @if (!loading && !base.length) {
+      <div class="empty">
+        <mat-icon>{{ isLiked ? 'favorite_border' : isRecents ? 'history' : 'queue_music' }}</mat-icon>
+        <h3>{{ isLiked ? 'Songs you like will appear here' : isRecents ? 'Nothing played yet' : 'This playlist is empty' }}</h3>
+        <p>{{ isLiked ? 'Tap the heart on any song to save it.' : isRecents ? 'Songs you play will show up here, newest first.' : 'Add songs to it from the admin page.' }}</p>
+      </div>
+    }
   </div>
-
-  <mat-menu #songMenu="matMenu" class="app-menu">
-    <ng-template matMenuContent let-s="s">
-      <button mat-menu-item (click)="player.playNext(s)"><mat-icon>playlist_play</mat-icon><span>Play next</span></button>
-      <button mat-menu-item (click)="player.addToQueue(s)"><mat-icon>queue_music</mat-icon><span>Add to queue</span></button>
-      <button mat-menu-item *ngIf="player.canLike(s)" (click)="player.toggleLike(s)">
-        <mat-icon>{{ player.isLiked(s) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
-        <span>{{ player.isLiked(s) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
-      </button>
-    </ng-template>
-  </mat-menu>
-
-  <div class="empty" *ngIf="!loading && filter && !songs.length">
-    <mat-icon>search_off</mat-icon>
-    <h3>No songs match “{{ filter }}”</h3>
-  </div>
-
-  <div class="empty" *ngIf="!loading && !base.length">
-    <mat-icon>{{ isLiked ? 'favorite_border' : isRecents ? 'history' : 'queue_music' }}</mat-icon>
-    <h3>{{ isLiked ? 'Songs you like will appear here' : isRecents ? 'Nothing played yet' : 'This playlist is empty' }}</h3>
-    <p>{{ isLiked ? 'Tap the heart on any song to save it.' : isRecents ? 'Songs you play will show up here, newest first.' : 'Add songs to it from the admin page.' }}</p>
-  </div>
-</div>
+}

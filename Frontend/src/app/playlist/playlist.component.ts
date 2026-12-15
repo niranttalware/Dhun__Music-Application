@@ -1,4 +1,4 @@
-import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -15,6 +15,7 @@ const yearOf = (s: any) => { const m = String(s.year ?? '').match(/\d{4}/); retu
   selector: 'app-playlist',
   standalone: false,
   templateUrl: './playlist.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./playlist.component.css'],
 })
 export class PlaylistComponent implements OnInit, OnDestroy {

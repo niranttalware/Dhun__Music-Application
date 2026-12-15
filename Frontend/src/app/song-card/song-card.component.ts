@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MusicPlayerService } from '../Services/music-player.service';
 import { songKey } from '../utils';
 
@@ -7,6 +7,7 @@ import { songKey } from '../utils';
   selector: 'app-song-card',
   standalone: false,
   templateUrl: './song-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './song-card.component.css',
 })
 export class SongCardComponent {

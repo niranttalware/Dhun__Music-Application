@@ -1,35 +1,40 @@
-<article
-  class="card"
-  *ngIf="status$ | async as st"
-  [class.active]="isCurrent(st)"
-  tabindex="0"
-  role="button"
-  [attr.aria-label]="(isCurrent(st) && st.playing ? 'Pause ' : 'Play ') + song.name"
-  (click)="play()"
-  (keydown.enter)="play()"
->
-  <div class="card-art">
-    <img appCover [src]="song.imageUrl" alt="" loading="lazy">
-    <button type="button" class="card-more" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
-            (keydown.enter)="$event.stopPropagation()" aria-label="More options">
-      <mat-icon>more_horiz</mat-icon>
-    </button>
-    <button type="button" class="play-fab" [class.show]="isCurrent(st) && st.playing" tabindex="-1" (click)="$event.stopPropagation(); play()">
-      <mat-icon>{{ isCurrent(st) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
-    </button>
-  </div>
-  <h3 class="card-title">
-    <span class="eq" *ngIf="isCurrent(st)" [class.paused]="!st.playing"><i></i><i></i><i></i></span>
-    {{ song.name }}
-  </h3>
-  <p class="card-sub">{{ song.artist }}</p>
-</article>
+@if (status$ | async; as st) {
+  <article
+    class="card"
+    [class.active]="isCurrent(st)"
+    tabindex="0"
+    role="button"
+    [attr.aria-label]="(isCurrent(st) && st.playing ? 'Pause ' : 'Play ') + song.name"
+    (click)="play()"
+    (keydown.enter)="play()"
+    >
+    <div class="card-art">
+      <img appCover [src]="song.imageUrl" alt="" loading="lazy">
+      <button type="button" class="card-more" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()" aria-label="More options">
+        <mat-icon>more_horiz</mat-icon>
+      </button>
+      <button type="button" class="play-fab" [class.show]="isCurrent(st) && st.playing" tabindex="-1" (click)="$event.stopPropagation(); play()">
+        <mat-icon>{{ isCurrent(st) && st.playing ? 'pause' : 'play_arrow' }}</mat-icon>
+      </button>
+    </div>
+    <h3 class="card-title">
+      @if (isCurrent(st)) {
+        <span class="eq" [class.paused]="!st.playing"><i></i><i></i><i></i></span>
+      }
+      {{ song.name }}
+    </h3>
+    <p class="card-sub">{{ song.artist }}</p>
+  </article>
+}
 
 <mat-menu #menu="matMenu" class="app-menu">
   <button mat-menu-item (click)="player.playNext(song)"><mat-icon>playlist_play</mat-icon><span>Play next</span></button>
   <button mat-menu-item (click)="player.addToQueue(song)"><mat-icon>queue_music</mat-icon><span>Add to queue</span></button>
-  <button mat-menu-item *ngIf="player.canLike(song)" (click)="player.toggleLike(song)">
-    <mat-icon>{{ player.isLiked(song) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
-    <span>{{ player.isLiked(song) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
-  </button>
+  @if (player.canLike(song)) {
+    <button mat-menu-item (click)="player.toggleLike(song)">
+      <mat-icon>{{ player.isLiked(song) ? 'heart_broken' : 'favorite_border' }}</mat-icon>
+      <span>{{ player.isLiked(song) ? 'Remove from Liked Songs' : 'Save to Liked Songs' }}</span>
+    </button>
+  }
 </mat-menu>

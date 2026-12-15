@@ -40,7 +40,7 @@ an app, and a private admin page is used to add songs, covers and playlists.
 
 | Layer | Technology |
 |---|---|
-| Frontend | Angular 19, Angular Material, RxJS, PWA service worker |
+| Frontend | Angular 22, Angular Material, RxJS, PWA service worker |
 | Backend | Node.js, Express, `pg`, AWS SDK (S3 API for Backblaze B2) |
 | Database | PostgreSQL (Neon in production) |
 | File storage | Backblaze B2, private bucket with short-lived signed links |
@@ -100,7 +100,7 @@ Configuration is done with environment variables in the host's dashboard (never 
 | Variable | Purpose |
 |---|---|
 | `API_URL` | Address of the backend (no trailing slash). It is written into the app at build time. |
-| `NODE_VERSION` | Node version used for the build (`20`) |
+| `NODE_VERSION` | Node version used for the build (`22`; Angular 22 needs Node 22 or newer) |
 
 The backend exposes `GET /healthz` for health checks. On Render's free plan the backend sleeps when idle, so the first
 request after a quiet period can take about a minute.

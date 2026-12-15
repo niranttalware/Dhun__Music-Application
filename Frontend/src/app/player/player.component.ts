@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -10,6 +10,7 @@ import { formatTime, formatYear } from '../utils';
   selector: 'app-player',
   standalone: false,
   templateUrl: './player.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./player.component.css'],
 })
 export class PlayerComponent {

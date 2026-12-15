@@ -448,10 +448,10 @@ section { margin-bottom: 36px; }
 /* toasts (Material snackbar) sit above the player bar */
 .mat-mdc-snack-bar-container.app-toast {
   margin-bottom: 104px;
-  --mdc-snackbar-container-color: #fff;
-  --mdc-snackbar-supporting-text-color: #000;
+  --mat-snackbar-container-color: #fff;
+  --mat-snackbar-supporting-text-color: #000;
   --mat-snack-bar-button-color: #000;
-  --mdc-snackbar-container-shape: 999px;
+  --mat-snackbar-container-shape: 999px;
   font-weight: 600;
 }
 

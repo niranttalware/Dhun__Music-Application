@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MusicPlayerService, RepeatMode } from '../Services/music-player.service';
 import { formatTime } from '../utils';
@@ -8,6 +8,7 @@ import { formatTime } from '../utils';
   selector: 'app-player-bar',
   standalone: false,
   templateUrl: './player-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './player-bar.component.css',
 })
 export class PlayerBarComponent {

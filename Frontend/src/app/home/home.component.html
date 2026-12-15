@@ -2,117 +2,152 @@
   <div class="search">
     <mat-icon>search</mat-icon>
     <input #searchBox type="search" enterkeyhint="search" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="What do you want to play?" aria-label="Search songs and artists">
-    <button *ngIf="searchTerm" type="button" class="icon-btn" (click)="clearSearch()" aria-label="Clear search"><mat-icon>close</mat-icon></button>
+    @if (searchTerm) {
+      <button type="button" class="icon-btn" (click)="clearSearch()" aria-label="Clear search"><mat-icon>close</mat-icon></button>
+    }
   </div>
 </header>
 
 <div class="page">
   <!-- ===================== Search results ===================== -->
-  <ng-container *ngIf="searching">
-    <section *ngIf="searchResults.length">
-      <div class="sec-head"><div><h2>Songs</h2><p class="sec-sub">{{ searchResults.length }} in your library</p></div>
+  @if (searching) {
+    @if (searchResults.length) {
+      <section>
+        <div class="sec-head"><div><h2>Songs</h2><p class="sec-sub">{{ searchResults.length }} in your library</p></div>
         <button type="button" class="pill-btn" (click)="playAll(searchResults)"><mat-icon>play_arrow</mat-icon>Play all</button>
       </div>
       <div class="rows">
-        <app-song-row *ngFor="let s of searchResults | slice:0:shown; trackBy: trackSong" [song]="s" [queue]="searchResults"></app-song-row>
+        @for (s of searchResults | slice:0:shown; track trackSong($index, s)) {
+          <app-song-row [song]="s" [queue]="searchResults"></app-song-row>
+        }
       </div>
-      <div class="more-row" *ngIf="searchResults.length > shown"><span #moreSentinel class="sentinel"></span>
+      @if (searchResults.length > shown) {
+        <div class="more-row"><span #moreSentinel class="sentinel"></span>
         <button type="button" class="btn ghost" (click)="showMore()">Show more</button></div>
+      }
     </section>
-
-    <section *ngIf="audiusSongs.length">
+  }
+  @if (audiusSongs.length) {
+    <section>
       <div class="sec-head"><div><h2>More to explore</h2><p class="sec-sub">From Audius</p></div></div>
       <div class="rows">
-        <app-song-row *ngFor="let s of audiusSongs" [song]="s" [queue]="audiusSongs" tag="Audius"></app-song-row>
+        @for (s of audiusSongs; track s) {
+          <app-song-row [song]="s" [queue]="audiusSongs" tag="Audius"></app-song-row>
+        }
       </div>
     </section>
-
-    <section *ngIf="onlineSongs.length">
+  }
+  @if (onlineSongs.length) {
+    <section>
       <div class="sec-head"><div><h2>Free music</h2><p class="sec-sub">From Jamendo</p></div></div>
       <div class="rows">
-        <app-song-row *ngFor="let s of onlineSongs" [song]="s" [queue]="onlineSongs" tag="Jamendo"></app-song-row>
+        @for (s of onlineSongs; track s) {
+          <app-song-row [song]="s" [queue]="onlineSongs" tag="Jamendo"></app-song-row>
+        }
       </div>
     </section>
-
-    <div class="empty" *ngIf="noResults">
+  }
+  @if (noResults) {
+    <div class="empty">
       <mat-icon>search_off</mat-icon>
       <h3>No results for “{{ searchTerm }}”</h3>
       <p>Check the spelling or try a different song or artist.</p>
     </div>
-  </ng-container>
+  }
+}
 
-  <!-- ===================== Search page, nothing typed yet ===================== -->
-  <section *ngIf="!searching && searchOpen" class="browse-sec">
+<!-- ===================== Search page, nothing typed yet ===================== -->
+@if (!searching && searchOpen) {
+  <section class="browse-sec">
     <div class="sec-head"><div><h2>Browse all</h2></div></div>
     <div class="browse">
       <a class="tile" [routerLink]="['/playlist', likedName]" [style.background]="likedColor">
         <b>{{ likedName }}</b><mat-icon>favorite</mat-icon>
       </a>
-      <a class="tile" *ngFor="let p of playlists" [routerLink]="['/playlist', p.name]" [style.background]="tileColor(p.name)">
-        <b>{{ p.name }}</b><img appCover [src]="p.imageUrl" alt="" loading="lazy">
-      </a>
+      @for (p of playlists; track p) {
+        <a class="tile" [routerLink]="['/playlist', p.name]" [style.background]="tileColor(p.name)">
+          <b>{{ p.name }}</b><img appCover [src]="p.imageUrl" alt="" loading="lazy">
+        </a>
+      }
     </div>
-    <ng-container *ngIf="artists.length">
+    @if (artists.length) {
       <div class="sec-head" style="margin-top: 28px"><div><h2>Artists</h2></div></div>
       <div class="shelf artists">
-        <button type="button" class="artist" *ngFor="let a of artists" (click)="openArtist(a)">
-          <img appCover [src]="a.imageUrl" alt="" loading="lazy"><b>{{ a.name }}</b><small>{{ a.count }} songs</small>
-        </button>
+        @for (a of artists; track a) {
+          <button type="button" class="artist" (click)="openArtist(a)">
+            <img appCover [src]="a.imageUrl" alt="" loading="lazy"><b>{{ a.name }}</b><small>{{ a.count }} songs</small>
+          </button>
+        }
       </div>
-    </ng-container>
+    }
   </section>
+}
 
-  <ng-container *ngIf="!searching && !searchOpen">
-    <!-- Greeting + filter chips -->
-    <div class="home-head">
-      <img class="home-logo" src="favicon.svg" alt="">
-      <h1 class="greeting">{{ greeting }}</h1>
-      <!-- phones: app name on the left, greeting on the right -->
-      <span class="home-brand" aria-hidden="true">Dhun <small lang="hi">धुन</small></span>
-      <span class="home-greet" aria-hidden="true">{{ greeting }}</span>
-    </div>
-    <div class="chips" *ngIf="playlists.length" role="tablist" aria-label="Filter">
+@if (!searching && !searchOpen) {
+  <!-- Greeting + filter chips -->
+  <div class="home-head">
+    <img class="home-logo" src="favicon.svg" alt="">
+    <h1 class="greeting">{{ greeting }}</h1>
+    <!-- phones: app name on the left, greeting on the right -->
+    <span class="home-brand" aria-hidden="true">Dhun <small lang="hi">धुन</small></span>
+    <span class="home-greet" aria-hidden="true">{{ greeting }}</span>
+  </div>
+  @if (playlists.length) {
+    <div class="chips" role="tablist" aria-label="Filter">
       <button type="button" class="chip" role="tab" [class.on]="activeChip === 'All'" (click)="setChip('All')">All</button>
-      <button type="button" class="chip" role="tab" *ngFor="let p of playlists" [class.on]="activeChip === p.name" (click)="setChip(p.name)">{{ p.name }}</button>
+      @for (p of playlists; track p) {
+        <button type="button" class="chip" role="tab" [class.on]="activeChip === p.name" (click)="setChip(p.name)">{{ p.name }}</button>
+      }
     </div>
-
-    <!-- Loading / error -->
-    <ng-container *ngIf="loading">
-      <div class="quick-grid"><div class="skeleton quick-sk" *ngFor="let s of skeletons"></div></div>
-      <div class="shelf"><div class="skeleton" *ngFor="let s of skeletons"></div></div>
-    </ng-container>
-    <div class="notice" *ngIf="error && !loading">
+  }
+  <!-- Loading / error -->
+  @if (loading) {
+    <div class="quick-grid">@for (s of skeletons; track s) {
+      <div class="skeleton quick-sk"></div>
+    }</div>
+    <div class="shelf">@for (s of skeletons; track s) {
+      <div class="skeleton"></div>
+    }</div>
+  }
+  @if (error && !loading) {
+    <div class="notice">
       <mat-icon>cloud_off</mat-icon>
       <div><b>Couldn't load your library</b><span>Check your internet connection, then try again.</span></div>
       <button type="button" class="btn" (click)="loadLibrary()">Retry</button>
     </div>
-
-    <!-- ===================== One playlist (chip) ===================== -->
-    <ng-container *ngIf="!loading && !error && activeChip !== 'All'">
-      <div class="list-head">
-        <div>
-          <h2>{{ activeChip }}</h2>
-          <p class="sec-sub">{{ chipSongs.length }} {{ chipSongs.length === 1 ? 'song' : 'songs' }}</p>
-        </div>
-        <div class="list-actions">
-          <a class="icon-btn" [routerLink]="['/playlist', activeChip]" aria-label="Open playlist"><mat-icon>open_in_full</mat-icon></a>
-          <button type="button" class="icon-btn" (click)="playAll(chipSongs, true)" aria-label="Shuffle play"><mat-icon>shuffle</mat-icon></button>
-          <button type="button" class="round-play" (click)="playAll(chipSongs)" aria-label="Play"><mat-icon>play_arrow</mat-icon></button>
-        </div>
+  }
+  <!-- ===================== One playlist (chip) ===================== -->
+  @if (!loading && !error && activeChip !== 'All') {
+    <div class="list-head">
+      <div>
+        <h2>{{ activeChip }}</h2>
+        <p class="sec-sub">{{ chipSongs.length }} {{ chipSongs.length === 1 ? 'song' : 'songs' }}</p>
       </div>
-      <div class="rows">
-        <app-song-row *ngFor="let s of chipSongs | slice:0:shown; trackBy: trackSong" [song]="s" [queue]="chipSongs"></app-song-row>
+      <div class="list-actions">
+        <a class="icon-btn" [routerLink]="['/playlist', activeChip]" aria-label="Open playlist"><mat-icon>open_in_full</mat-icon></a>
+        <button type="button" class="icon-btn" (click)="playAll(chipSongs, true)" aria-label="Shuffle play"><mat-icon>shuffle</mat-icon></button>
+        <button type="button" class="round-play" (click)="playAll(chipSongs)" aria-label="Play"><mat-icon>play_arrow</mat-icon></button>
       </div>
-      <div class="more-row" *ngIf="chipSongs.length > shown"><span #moreSentinel class="sentinel"></span>
-        <button type="button" class="btn ghost" (click)="showMore()">Show more</button></div>
-      <p class="muted" *ngIf="!chipSongs.length">No songs in this playlist yet.</p>
-    </ng-container>
-
-    <!-- ===================== Home (All) ===================== -->
-    <ng-container *ngIf="!loading && !error && activeChip === 'All'">
-      <!-- Dhun moments: festival + time-of-day mixes -->
-      <div class="moments" [class.single]="moments.length === 1">
-        <article class="moment" *ngFor="let x of moments" [class.festival]="x.m.festival" [style.background]="x.m.gradient">
+    </div>
+    <div class="rows">
+      @for (s of chipSongs | slice:0:shown; track trackSong($index, s)) {
+        <app-song-row [song]="s" [queue]="chipSongs"></app-song-row>
+      }
+    </div>
+    @if (chipSongs.length > shown) {
+      <div class="more-row"><span #moreSentinel class="sentinel"></span>
+      <button type="button" class="btn ghost" (click)="showMore()">Show more</button></div>
+    }
+    @if (!chipSongs.length) {
+      <p class="muted">No songs in this playlist yet.</p>
+    }
+  }
+  <!-- ===================== Home (All) ===================== -->
+  @if (!loading && !error && activeChip === 'All') {
+    <!-- Dhun moments: festival + time-of-day mixes -->
+    <div class="moments" [class.single]="moments.length === 1">
+      @for (x of moments; track x) {
+        <article class="moment" [class.festival]="x.m.festival" [style.background]="x.m.gradient">
           <div class="moment-text">
             <span class="moment-kicker"><mat-icon>{{ x.m.icon }}</mat-icon>{{ x.m.festival ? x.m.kicker : 'Made for this ' + (x.m.key === 'raat' ? 'night' : x.m.key === 'subah' ? 'morning' : x.m.key === 'dopahar' ? 'afternoon' : 'evening') }}</span>
             <h2>{{ x.m.title }}</h2>
@@ -126,61 +161,77 @@
             </div>
           </div>
           <div class="moment-art" aria-hidden="true">
-            <img appCover *ngFor="let c of x.covers; let i = index" [src]="c" alt="" loading="lazy" [class]="'c' + i">
+            @for (c of x.covers; track c; let i = $index) {
+              <img appCover [src]="c" alt="" loading="lazy" [class]="'c' + i">
+            }
           </div>
         </article>
-      </div>
-
-      <div class="quick-grid">
-        <a class="quick" [routerLink]="['/playlist', recentsName]">
-          <span class="quick-art liked" [style.background]="recentsColor"><mat-icon>history</mat-icon></span>
-          <b>{{ recentsName }}</b>
-        </a>
-        <a class="quick" [routerLink]="['/playlist', likedName]">
-          <span class="quick-art liked" [style.background]="likedColor"><mat-icon>favorite</mat-icon></span>
-          <b>{{ likedName }}</b>
-        </a>
-        <a class="quick" *ngFor="let p of quickPlaylists" [routerLink]="['/playlist', p.name]">
+      }
+    </div>
+    <div class="quick-grid">
+      <a class="quick" [routerLink]="['/playlist', recentsName]">
+        <span class="quick-art liked" [style.background]="recentsColor"><mat-icon>history</mat-icon></span>
+        <b>{{ recentsName }}</b>
+      </a>
+      <a class="quick" [routerLink]="['/playlist', likedName]">
+        <span class="quick-art liked" [style.background]="likedColor"><mat-icon>favorite</mat-icon></span>
+        <b>{{ likedName }}</b>
+      </a>
+      @for (p of quickPlaylists; track p) {
+        <a class="quick" [routerLink]="['/playlist', p.name]">
           <img appCover [src]="p.imageUrl" alt="" loading="lazy"><b>{{ p.name }}</b>
         </a>
-      </div>
-
-      <section *ngIf="recent.length">
+      }
+    </div>
+    @if (recent.length) {
+      <section>
         <div class="sec-head"><div><h2>Recently played</h2></div><span class="shelf-nav"><button type="button" class="icon-btn" (click)="scrollShelf(rp, -1)" aria-label="Scroll left"><mat-icon>chevron_left</mat-icon></button><button type="button" class="icon-btn" (click)="scrollShelf(rp, 1)" aria-label="Scroll right"><mat-icon>chevron_right</mat-icon></button></span></div>
         <div class="shelf" #rp>
-          <app-song-card *ngFor="let s of recent; trackBy: trackSong" [song]="s" [queue]="recent"></app-song-card>
+          @for (s of recent; track trackSong($index, s)) {
+            <app-song-card [song]="s" [queue]="recent"></app-song-card>
+          }
         </div>
       </section>
-
-      <ng-container *ngFor="let sh of shelves; let i = index; trackBy: trackShelf">
+    }
+    @for (sh of shelves; track trackShelf(i, sh); let i = $index) {
+      <section>
+        <div class="sec-head">
+          <div><h2>{{ sh.title }}</h2>@if (sh.sub) {
+          <p class="sec-sub">{{ sh.sub }}</p>
+        }</div>
+        <span class="sec-actions">@if (sh.link) {
+          <a class="show-all" [routerLink]="['/playlist', sh.link]">Show all</a>
+          }<span class="shelf-nav"><button type="button" class="icon-btn" (click)="scrollShelf(row, -1)" aria-label="Scroll left"><mat-icon>chevron_left</mat-icon></button><button type="button" class="icon-btn" (click)="scrollShelf(row, 1)" aria-label="Scroll right"><mat-icon>chevron_right</mat-icon></button></span></span>
+        </div>
+        <div class="shelf" #row>
+          @for (s of sh.songs; track trackSong($index, s)) {
+            <app-song-card [song]="s" [queue]="sh.songs"></app-song-card>
+          }
+        </div>
+      </section>
+      <!-- Artists after the second shelf -->
+      @if (i === 1 && artists.length) {
         <section>
-          <div class="sec-head">
-            <div><h2>{{ sh.title }}</h2><p class="sec-sub" *ngIf="sh.sub">{{ sh.sub }}</p></div>
-            <span class="sec-actions"><a *ngIf="sh.link" class="show-all" [routerLink]="['/playlist', sh.link]">Show all</a><span class="shelf-nav"><button type="button" class="icon-btn" (click)="scrollShelf(row, -1)" aria-label="Scroll left"><mat-icon>chevron_left</mat-icon></button><button type="button" class="icon-btn" (click)="scrollShelf(row, 1)" aria-label="Scroll right"><mat-icon>chevron_right</mat-icon></button></span></span>
-          </div>
-          <div class="shelf" #row>
-            <app-song-card *ngFor="let s of sh.songs; trackBy: trackSong" [song]="s" [queue]="sh.songs"></app-song-card>
-          </div>
-        </section>
-
-        <!-- Artists after the second shelf -->
-        <section *ngIf="i === 1 && artists.length">
           <div class="sec-head"><div><h2>Your top artists</h2></div><span class="shelf-nav"><button type="button" class="icon-btn" (click)="scrollShelf(ar, -1)" aria-label="Scroll left"><mat-icon>chevron_left</mat-icon></button><button type="button" class="icon-btn" (click)="scrollShelf(ar, 1)" aria-label="Scroll right"><mat-icon>chevron_right</mat-icon></button></span></div>
           <div class="shelf artists" #ar>
-            <button type="button" class="artist" *ngFor="let a of artists" (click)="openArtist(a)">
-              <img appCover [src]="a.imageUrl" alt="" loading="lazy">
-              <b>{{ a.name }}</b>
-              <small>{{ a.count }} songs</small>
-            </button>
+            @for (a of artists; track a) {
+              <button type="button" class="artist" (click)="openArtist(a)">
+                <img appCover [src]="a.imageUrl" alt="" loading="lazy">
+                <b>{{ a.name }}</b>
+                <small>{{ a.count }} songs</small>
+              </button>
+            }
           </div>
         </section>
-      </ng-container>
-
-      <div class="empty" *ngIf="!songs.length">
+      }
+    }
+    @if (!songs.length) {
+      <div class="empty">
         <mat-icon>library_music</mat-icon>
         <h3>Your library is empty</h3>
         <p>Add songs from the admin page and they will appear here.</p>
       </div>
-    </ng-container>
-  </ng-container>
+    }
+  }
+}
 </div>
