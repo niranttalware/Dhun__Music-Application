@@ -235,6 +235,27 @@
 
   @media (max-width: 760px) { .brow { grid-template-columns: 52px minmax(0, 1fr) 34px; } .bstat { grid-column: 2 / 3; } .bfields { grid-template-columns: 1fr; } }
   @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } th:nth-child(n+3), td:nth-child(n+3):not(:last-child) { display: none; } }
+  /* Phones: the Songs and Playlists panels run edge to edge, so there are no dark strips on either side. */
+  @media (max-width: 640px) { #songsPanel, #plPanel { margin-left: -20px; margin-right: -20px; border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } }
+  /* Phones: each song is a compact card (cover, title and artist, playlist, edit and delete) instead of a wide table that scrolls sideways. */
+  @media (max-width: 640px) {
+    #songsPanel .table-wrap { overflow-x: visible; }
+    #songsPanel table, #songsPanel tbody { display: block; width: 100%; }
+    #songsPanel thead { display: none; }
+    #songsPanel tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "song act" "list act"; column-gap: 12px; row-gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    #songsPanel tbody tr:last-child { border-bottom: 0; }
+    #songsPanel td { display: block; padding: 0; border: 0; min-width: 0; }
+    #songsPanel td:nth-child(1) { grid-area: song; }
+    #songsPanel td:nth-child(2) { grid-area: list; padding-left: 56px; }   /* lines the playlist up under the title (44px cover + 12px gap) */
+    #songsPanel td:nth-child(3) { display: none; }                          /* year stays hidden on phones, as before */
+    #songsPanel td:nth-child(4) { grid-area: act; align-self: center; }
+    #songsPanel .song { min-width: 0; align-items: flex-start; }
+    #songsPanel .song > div:last-child { min-width: 0; }
+    #songsPanel .song b { overflow-wrap: anywhere; line-height: 1.3; }
+    #songsPanel .song small { display: block; overflow-wrap: anywhere; margin-top: 2px; }
+    #songsPanel .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    #songsPanel .toolbar .search { flex: 1 1 100%; }                        /* search gets its own full-width row */
+  }
 </style>
 </head>
 <body>
