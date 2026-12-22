@@ -1,7 +1,8 @@
 <div class="shell" [class.np-open]="onPlayer" [class.has-song]="hasSong$ | async">
-  <nav class="sidebar" aria-label="Main">
+  <nav class="sidebar" aria-label="Main" [class.closed]="railClosed"
+    (click)="closeRail($event)" (mouseleave)="railClosed = false" (focusin)="railClosed = false">
     <div class="side-card nav-card">
-      <a class="brand" routerLink="/">
+      <a class="brand" routerLink="/" (click)="goHome()" title="Home">
         <img class="brand-logo" src="favicon.svg" alt="" width="32" height="32">
         <span class="label">Dhun <small class="brand-dev" lang="hi">धुन</small></span>
       </a>

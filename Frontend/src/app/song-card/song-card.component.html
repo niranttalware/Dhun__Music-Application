@@ -2,6 +2,7 @@
   <article
     class="card"
     [class.active]="isCurrent(st)"
+    [class.spinning]="isCurrent(st) && st.playing"
     tabindex="0"
     role="button"
     [attr.aria-label]="(isCurrent(st) && st.playing ? 'Pause ' : 'Play ') + song.name"
@@ -9,6 +10,7 @@
     (keydown.enter)="play()"
     >
     <div class="card-art">
+      <span class="card-disc" aria-hidden="true"></span>
       <img appCover [src]="song.imageUrl" alt="" loading="lazy">
       <button type="button" class="card-more" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
         (keydown.enter)="$event.stopPropagation()" aria-label="More options">

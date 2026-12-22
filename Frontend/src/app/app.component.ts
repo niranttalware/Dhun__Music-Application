@@ -58,6 +58,23 @@ export class AppComponent implements OnInit {
     }
   }
 
+  /** The rail opens on hover; after choosing an item it folds back until the mouse leaves it. */
+  railClosed = false;
+  closeRail(e: MouseEvent) {
+    const item = (e.target as HTMLElement).closest('a, button');
+    if (!item) return;
+    this.railClosed = true;
+    // a mouse click leaves focus on the link, which would keep the rail open
+    if (e.detail > 0) (item as HTMLElement).blur();
+  }
+
+  /** The Dhun logo / name: from any page it goes home (routerLink); already on home, it resets to the home feed. */
+  goHome() {
+    const t = this.router.parseUrl(this.router.url);
+    const onHome = (t.root.children['primary']?.segments.length ?? 0) === 0;
+    if (onHome && !t.queryParams['search']) window.dispatchEvent(new Event('dhunhome'));
+  }
+
   async install() {
     if (!this.installEvent) return;
     this.installEvent.prompt();

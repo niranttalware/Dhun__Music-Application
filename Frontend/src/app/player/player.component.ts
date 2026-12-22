@@ -22,6 +22,9 @@ export class PlayerComponent {
 
   constructor(public player: MusicPlayerService, private router: Router, private location: Location, private snack: MatSnackBar) {}
 
+  /** Always open at the top (the record), not at the scroll position of the previous page. */
+  ngOnInit() { if (typeof document !== 'undefined') document.querySelector('.main')?.scrollTo({ top: 0 }); }
+
   pct(value: number, max: number): number { return max > 0 ? Math.min(100, (value / max) * 100) : 0; }
   onSeekInput(e: Event) { this.dragValue = (e.target as HTMLInputElement).valueAsNumber; }
   onSeekCommit(e: Event) { this.player.seekTo((e.target as HTMLInputElement).valueAsNumber); this.dragValue = null; }

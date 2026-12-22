@@ -22,7 +22,10 @@
           <button mat-menu-item (click)="share(song)"><mat-icon>share</mat-icon><span>Share</span></button>
         </mat-menu>
         <div class="np-grid">
-          <div class="np-art" [class.paused]="!vm.playing"><img appCover [src]="song.imageUrl" [alt]="song.name"></div>
+          <div class="np-deck" [class.playing]="vm.playing">
+            <div class="np-art" [class.paused]="!vm.playing"><img appCover [src]="song.imageUrl" [alt]="song.name"></div>
+            <span class="np-arm" [class.on]="vm.playing" aria-hidden="true"><i></i></span>
+          </div>
           <div class="np-side">
             <span class="np-kind hide-sm">Now playing</span>
             <div class="np-title-row">

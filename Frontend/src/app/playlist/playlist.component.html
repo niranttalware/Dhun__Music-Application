@@ -12,16 +12,19 @@
 
 <div class="pl-top" [style.--c]="color">
   <section class="pl-hero">
-    <div class="pl-cover">
-      @if (imageUrl && !isLiked && !isRecents) {
-        <img appCover [src]="imageUrl" [alt]="name">
-      }
-      @if (isLiked) {
-        <div class="liked-art"><mat-icon>favorite</mat-icon></div>
-      }
-      @if (isRecents) {
-        <div class="liked-art recents-art"><mat-icon>history</mat-icon></div>
-      }
+    <div class="pl-sleeve">
+      <span class="pl-disc" aria-hidden="true"></span>
+      <div class="pl-cover">
+        @if (imageUrl && !isLiked && !isRecents) {
+          <img appCover [src]="imageUrl" [alt]="name">
+        }
+        @if (isLiked) {
+          <div class="liked-art"><mat-icon>favorite</mat-icon></div>
+        }
+        @if (isRecents) {
+          <div class="liked-art recents-art"><mat-icon>history</mat-icon></div>
+        }
+      </div>
     </div>
     <div class="pl-info">
       <span class="pl-kind">{{ isRecents ? 'Your history' : 'Playlist' }}</span>

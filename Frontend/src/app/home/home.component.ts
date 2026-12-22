@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { COVER_FALLBACK, songKey } from '../utils';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, Subscription, catchError, debounceTime, distinctUntilChanged, forkJoin, of, switchMap } from 'rxjs';
@@ -143,6 +143,13 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   showMore() { this.shown += PAGE; }
+  /** The Dhun logo was clicked while already on home: back to the main feed, at the top. */
+  @HostListener('window:dhunhome')
+  backToFeed() {
+    if (this.searchTerm) { this.searchTerm = ''; this.onSearch(); }
+    this.setChip('All');
+  }
+
   setChip(name: string) {
     this.activeChip = name;
     this.shown = PAGE;

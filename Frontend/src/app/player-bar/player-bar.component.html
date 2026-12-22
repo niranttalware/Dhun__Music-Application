@@ -1,10 +1,12 @@
 @if (vm$ | async; as vm) {
-  <footer class="bar" [style.--dx.px]="dx" [class.settling]="settling"
+  <footer class="bar" [style.--dx.px]="dx" [class.settling]="settling" [class.playing]="vm.playing"
     (touchstart)="onTouchStart($event)" (touchmove)="onTouchMove($event)" (touchend)="onTouchEnd()" (touchcancel)="onTouchEnd()">
     @if (vm.song; as song) {
+      <!-- soft glow in the song's own colours behind the dock -->
+      <img appCover class="bar-aura" [src]="song.imageUrl" alt="" aria-hidden="true">
       <!-- now playing (on phones the whole left side opens the full player) -->
       <div class="bar-left" (click)="expandOnMobile()">
-        <img appCover class="bar-cover" [src]="song.imageUrl" alt="" (click)="expand()">
+        <span class="bar-disc" (click)="expand()"><img appCover class="bar-cover" [src]="song.imageUrl" alt=""></span>
         <div class="bar-meta">
           <a class="bar-title" (click)="expand()">{{ song.name }}</a>
           <span class="bar-artist">{{ song.artist }}</span>

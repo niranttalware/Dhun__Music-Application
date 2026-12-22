@@ -2,7 +2,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MusicPlayerService } from '../Services/music-player.service';
 import { songKey } from '../utils';
 
-/** Square cover card (Spotify style). Clicking plays / pauses the song inside `queue`. */
+/** Record-sleeve cover card (a vinyl peeks out behind the cover). Clicking plays / pauses the song inside `queue`. */
 @Component({
   selector: 'app-song-card',
   standalone: false,
