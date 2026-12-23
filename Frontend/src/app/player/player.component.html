@@ -6,7 +6,7 @@
       <div class="np-inner">
         <div class="np-top">
           <button type="button" class="icon-btn lg" (click)="back()" aria-label="Close Now Playing" title="Close"><mat-icon>keyboard_arrow_down</mat-icon></button>
-          <span class="np-from">Playing from <b>{{ song.playlist || (song.source === 'library' ? 'your library' : 'search') }}</b></span>
+          <span class="np-from">Playing from <b>{{ (context$ | async) || song.playlist || (song.source === 'library' ? 'your library' : 'search') }}</b></span>
           <button type="button" class="icon-btn lg" [matMenuTriggerFor]="npMenu" aria-label="More options"><mat-icon>more_vert</mat-icon></button>
         </div>
         <mat-menu #npMenu="matMenu" class="app-menu" xPosition="before">
@@ -76,15 +76,31 @@
         @if (upNext$ | async; as next) {
           <section class="up-next" #queue>
             @if (next.length) {
+              <!-- Like Spotify: the songs you queued yourself first, then the rest of where you are playing from -->
+              @let mine = (userUp$ | async) ?? 0;
+              @let from = (context$ | async) || song.playlist || 'your library';
               <div class="q-panel">
-                <div class="q-head"><h2>Next in queue</h2><span>{{ next.length }}{{ next.length >= 50 ? '+' : '' }} songs</span></div>
-                @for (s of next.slice(0, 30); track s; let i = $index) {
-                  <div class="q-row" role="button" tabindex="0"
-                    (click)="playUpNext(s)" (keydown.enter)="playUpNext(s)">
-                    <img appCover [src]="s.imageUrl" alt="" loading="lazy">
-                    <span class="srow-text"><b>{{ s.name }}</b><small>{{ s.artist || 'Unknown artist' }}</small></span>
-                    <mat-icon class="q-play">play_arrow</mat-icon>
-                  </div>
+                @if (mine > 0) {
+                  <div class="q-head"><h2>Next in queue</h2></div>
+                  @for (s of next.slice(0, mine); track $index) {
+                    <div class="q-row" role="button" tabindex="0"
+                      (click)="playUpNext(s)" (keydown.enter)="playUpNext(s)">
+                      <img appCover [src]="s.imageUrl" alt="" loading="lazy">
+                      <span class="srow-text"><b>{{ s.name }}</b><small>{{ s.artist || 'Unknown artist' }}</small></span>
+                      <mat-icon class="q-play">play_arrow</mat-icon>
+                    </div>
+                  }
+                }
+                @if (next.length > mine) {
+                  <div class="q-head" [class.q-sub]="mine > 0"><h2>Next from: {{ from }}</h2></div>
+                  @for (s of next.slice(mine, mine + 30); track $index) {
+                    <div class="q-row" role="button" tabindex="0"
+                      (click)="playUpNext(s)" (keydown.enter)="playUpNext(s)">
+                      <img appCover [src]="s.imageUrl" alt="" loading="lazy">
+                      <span class="srow-text"><b>{{ s.name }}</b><small>{{ s.artist || 'Unknown artist' }}</small></span>
+                      <mat-icon class="q-play">play_arrow</mat-icon>
+                    </div>
+                  }
                 }
               </div>
             }

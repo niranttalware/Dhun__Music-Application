@@ -3,9 +3,11 @@ import { NavigationEnd, Router } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { filter, map } from 'rxjs';
-import { LIKED_NAME, RECENTS_NAME, PlaylistMeta } from './playlists';
+import { LIKED_COLOR, LIKED_NAME, RECENTS_COLOR, RECENTS_NAME, PlaylistMeta } from './playlists';
 import { MusicService } from './Services/music.service';
 import { MusicPlayerService } from './Services/music-player.service';
+import { InstallService } from './Services/install.service';
+import { YouSheetService } from './Services/you-sheet.service';
 
 @Component({
   selector: 'app-root',
@@ -20,19 +22,25 @@ export class AppComponent implements OnInit {
   likedName = LIKED_NAME;
   recentsName = RECENTS_NAME;
   onPlayer = false;
-  canInstall = false;
   readonly hasSong$;
-  private installEvent: any = null;
+
+  /** Player state for the record crate's "playing now" marks. */
+  readonly vm$;
+  readonly context$;
 
   constructor(
-    private player: MusicPlayerService,
+    public player: MusicPlayerService,
     private music: MusicService,
     private router: Router,
     private snack: MatSnackBar,
     private zone: NgZone,
+    private installer: InstallService, // created at start-up so the browser's one-time install offer is caught (used by the profile panel)
+    private youSheet: YouSheetService,
     private sw: SwUpdate,
   ) {
     this.hasSong$ = this.player.currentSong$.pipe(map((s) => !!s));
+    this.vm$ = this.player.vm$;
+    this.context$ = this.player.context$;
     this.music.getPlaylists().subscribe({ next: (p) => (this.playlists = p), error: () => (this.playlists = []) });
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
       this.onPlayer = (e as NavigationEnd).urlAfterRedirects.startsWith('/player');
@@ -41,13 +49,6 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     if (typeof window === 'undefined') return;
-
-    // "Install app" button (Chrome / Edge / Android). iOS uses Share → Add to Home Screen.
-    window.addEventListener('beforeinstallprompt', (e: Event) => {
-      e.preventDefault();
-      this.zone.run(() => { this.installEvent = e; this.canInstall = true; });
-    });
-    window.addEventListener('appinstalled', () => this.zone.run(() => { this.canInstall = false; this.installEvent = null; }));
 
     // A new version was deployed: offer a reload instead of silently serving the old one.
     if (this.sw.isEnabled) {
@@ -58,10 +59,14 @@ export class AppComponent implements OnInit {
     }
   }
 
-  /** The rail opens on hover; after choosing an item it folds back until the mouse leaves it. */
+  /** The rail opens on hover; after choosing a page it folds back until the mouse leaves it. */
   railClosed = false;
   closeRail(e: MouseEvent) {
-    const item = (e.target as HTMLElement).closest('a, button');
+    // Buttons (install) keep the rail open, but must not hold focus,
+    // or the rail would stay open after the mouse leaves.
+    const btn = (e.target as HTMLElement).closest('button');
+    if (btn && e.detail > 0) btn.blur();
+    const item = (e.target as HTMLElement).closest('a');
     if (!item) return;
     this.railClosed = true;
     // a mouse click leaves focus on the link, which would keep the rail open
@@ -75,13 +80,14 @@ export class AppComponent implements OnInit {
     if (onHome && !t.queryParams['search']) window.dispatchEvent(new Event('dhunhome'));
   }
 
-  async install() {
-    if (!this.installEvent) return;
-    this.installEvent.prompt();
-    await this.installEvent.userChoice.catch(() => null);
-    this.installEvent = null;
-    this.canInstall = false;
-  }
+  /** Web sidebar "You" button: the shared "Your Dhun" profile panel (Install app lives there now). */
+  openYou() { this.youSheet.open(); }
+
+  /** Pinned at the top of "Your Library" in the sidebar. */
+  readonly pins = [
+    { name: LIKED_NAME, icon: 'favorite', color: LIKED_COLOR, sub: 'Your favourites' },
+    { name: RECENTS_NAME, icon: 'history', color: RECENTS_COLOR, sub: 'Your history' },
+  ];
 
   /**
    * Keyboard shortcuts (like Spotify / YouTube Music):

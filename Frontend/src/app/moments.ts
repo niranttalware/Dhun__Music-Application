@@ -174,3 +174,36 @@ export function festivalMoments(d: Date): Moment[] {
 export function songText(s: any): string {
   return `${s.name ?? ''} ${s.artist ?? ''} ${s.playlist ?? ''}`.toLowerCase().replace(/[_\-–|.,()[\]]+/g, ' ');
 }
+
+/* ---------------------------------------------------------------- the mix of a moment */
+function seededRand(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * The songs of a time-of-day mix, the same on the home card and on the rail's day dial:
+ * matching songs (topped up to 12), shuffled once per day, songs with a cover first, at most 50.
+ */
+export function momentMix(m: Moment, songs: any[], d: Date, fallbackCover = ''): any[] {
+  let key = 0;
+  for (const c of m.key) key = (key * 31 + c.charCodeAt(0)) | 0;
+  const rand = seededRand(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() + key);
+  const shuffle = (list: any[]) => {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  let list = songs.filter((s) => m.match.test(songText(s)));
+  if (list.length < 12) {
+    const have = new Set(list);
+    list = [...list, ...shuffle(songs.filter((s) => !have.has(s))).slice(0, 12 - list.length)];
+  }
+  const hasCover = (s: any) => !!s.imageUrl && s.imageUrl !== fallbackCover;
+  const mixed = shuffle(list);
+  return [...mixed.filter(hasCover), ...mixed.filter((s) => !hasCover(s))].slice(0, 50);
+}

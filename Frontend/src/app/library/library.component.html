@@ -1,0 +1,70 @@
+<div class="page lib-page">
+  <header class="lib-page-head">
+    <h1>Your Library</h1>
+    <p>{{ playlists.length + 2 }} collections · Liked Songs and Recents are always on top</p>
+  </header>
+
+  <!-- filter chips -->
+  <div class="lib-chips" role="tablist" aria-label="Show">
+    @for (f of filters; track f.key) {
+      <button type="button" class="lib-chip" role="tab" [class.on]="filter === f.key" [attr.aria-selected]="filter === f.key" (click)="setFilter(f.key)">
+        <mat-icon>{{ f.icon }}</mat-icon>{{ f.label }}
+      </button>
+    }
+  </div>
+
+  @let ctx = context$ | async;
+  @let st = status$ | async;
+
+  <!-- Liked / Recents: their songs right here -->
+  @if (filter === 'liked' || filter === 'recents') {
+    @let list = filter === 'liked' ? likedSongs : recentSongs;
+    @let name = filter === 'liked' ? likedName : recentsName;
+    <div class="lib-songs-head">
+      <div><h2>{{ name }}</h2><p>{{ list.length }} {{ list.length === 1 ? 'song' : 'songs' }}{{ filter === 'recents' ? ' · newest first' : '' }}</p></div>
+      @if (list.length) {
+        <div class="lib-songs-actions">
+          <a class="icon-btn" [routerLink]="['/playlist', name]" aria-label="Open the full page" title="Open"><mat-icon>open_in_full</mat-icon></a>
+          <button type="button" class="icon-btn" (click)="playList(list, name, true)" aria-label="Shuffle play" title="Shuffle"><mat-icon>shuffle</mat-icon></button>
+          <button type="button" class="round-play" (click)="playList(list, name)" aria-label="Play"><mat-icon>play_arrow</mat-icon></button>
+        </div>
+      }
+    </div>
+    <div class="rows">
+      @for (s of list; track $index) {
+        <app-song-row [song]="s" [queue]="list" [context]="name"></app-song-row>
+      }
+    </div>
+    @if (!list.length) {
+      <div class="empty">
+        <mat-icon>{{ filter === 'liked' ? 'favorite_border' : 'history' }}</mat-icon>
+        <h3>{{ filter === 'liked' ? 'Songs you like will appear here' : 'Nothing played yet' }}</h3>
+        <p>{{ filter === 'liked' ? 'Tap the heart on any song to save it.' : 'Songs you play will show up here, newest first.' }}</p>
+      </div>
+    }
+  } @else {
+  <div class="lib-list">
+    @for (it of items; track trackName($index, it)) {
+      <a class="lib-row" [routerLink]="['/playlist', it.name]" [style.--pc]="it.color"
+        [class.pinned]="it.pinned" [class.live]="ctx === it.name" [class.playing]="ctx === it.name && st?.playing">
+        <!-- a sleeve with its record peeking out, like the sidebar's record crate -->
+        <span class="lib-art">
+          <span class="lib-disc" aria-hidden="true"></span>
+          @if (it.icon) {
+            <span class="lib-art-ic" [style.background]="'linear-gradient(135deg, ' + it.color + ', ' + it.color + '99)'"><mat-icon>{{ it.icon }}</mat-icon></span>
+          } @else {
+            <img appCover [src]="it.imageUrl" alt="" loading="lazy">
+          }
+          @if (ctx === it.name) { <span class="crate-eq lib-eq"><span class="eq" [class.paused]="!st?.playing"><i></i><i></i><i></i></span></span> }
+        </span>
+        <span class="lib-text">
+          <b>{{ it.name }}</b>
+          <small>{{ ctx === it.name ? (st?.playing ? 'Playing now' : 'Paused') : it.sub }}</small>
+        </span>
+        <mat-icon class="lib-go">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
+  }
+  @if (loading && !playlists.length) { <p class="muted">Loading your playlists…</p> }
+</div>

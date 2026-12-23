@@ -4,10 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { Subject, Subscription, catchError, debounceTime, distinctUntilChanged, forkJoin, of, switchMap } from 'rxjs';
 import { MusicService } from '../Services/music.service';
 import { MusicPlayerService } from '../Services/music-player.service';
+import { YouSheetService } from '../Services/you-sheet.service';
 import { LIKED_NAME, LIKED_COLOR, RECENTS_NAME, RECENTS_COLOR, PlaylistMeta } from '../playlists';
-import { Moment, festivalMoments, songText, timeMoment } from '../moments';
+import { Moment, festivalMoments, momentMix, songText, timeMoment } from '../moments';
 
-interface Shelf { title: string; sub?: string; songs: any[]; link?: string; }
+/** `queue` = what plays from this shelf: for a playlist shelf, the shown songs first and then the rest of that playlist (Spotify plays the whole playlist). */
+interface Shelf { title: string; sub?: string; songs: any[]; link?: string; queue?: any[]; }
 interface Artist { name: string; count: number; imageUrl: string; }
 interface MomentMix { m: Moment; songs: any[]; covers: string[]; }
 
@@ -60,7 +62,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
   /** "Now" for the moments. `?on=2026-09-15T08:00` overrides it (handy to preview a festival). */
   private now = new Date();
   private clock?: ReturnType<typeof setInterval>;
-  private recentRaw: any[] = [];
+  recentRaw: any[] = [];
 
   searchTerm = '';
   /** Search box visible on phones (desktop always shows it). */
@@ -85,7 +87,11 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
     public player: MusicPlayerService,
     private route: ActivatedRoute,
     private zone: NgZone,
+    private youSheet: YouSheetService,
   ) {}
+
+  /** Phone header: the round button opens the shared "Your Dhun" profile panel. */
+  openSheet() { this.youSheet.open(); }
 
   ngOnInit(): void {
     this.loadLibrary();
@@ -184,7 +190,10 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     for (const p of this.playlists) {
       const list = songs.filter((s) => s.playlist === p.name);
-      if (list.length) shelves.push({ title: p.name, songs: coverFirst(shuffled(list, rand)).slice(0, SHELF_SIZE), link: p.name });
+      if (!list.length) continue;
+      const shown = coverFirst(shuffled(list, rand)).slice(0, SHELF_SIZE);
+      const onShelf = new Set(shown);
+      shelves.push({ title: p.name, songs: shown, link: p.name, queue: [...shown, ...list.filter((s) => !onShelf.has(s))] });
     }
 
     const latest = songs.filter((s) => yearOf(s) && hasCover(s)).sort((a, b) => yearOf(b) - yearOf(a)).slice(0, SHELF_SIZE);
@@ -201,13 +210,10 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
       const list = songs.filter((s) => m.match.test(songText(s)));
       if (list.length >= 4) mixes.push(this.mix(m, list, rand));
     }
+    // Time of day: the same mix the rail's day dial plays.
     const tm = timeMoment(d);
-    let list = songs.filter((s) => tm.match.test(songText(s)));
-    if (list.length < 12) {
-      const have = new Set(list);
-      list = [...list, ...shuffled(songs.filter((s) => !have.has(s)), rand).slice(0, 12 - list.length)];
-    }
-    mixes.push(this.mix(tm, list, rand));
+    const tmSongs = momentMix(tm, songs, d, COVER_FALLBACK);
+    mixes.push({ m: tm, songs: tmSongs, covers: tmSongs.filter(hasCover).slice(0, 4).map((s) => s.imageUrl) });
     this.moments = mixes;
 
     // Top artists: count each credited artist ("A, B & C" counts for all three).
@@ -274,7 +280,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewChecked {
     return `hsl(${h}, 55%, 38%)`;
   }
 
-  playAll(list: any[], shuffle = false) { if (list.length) this.player.playList(list, shuffle); }
+  playAll(list: any[], shuffle = false, context = '') { if (list.length) this.player.playList(list, shuffle, context); }
 
   /** Desktop ‹ › buttons: scroll a shelf by most of its visible width. */
   scrollShelf(el: HTMLElement, dir: 1 | -1) { el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: 'smooth' }); }

@@ -706,8 +706,9 @@ section { margin-bottom: 36px; }
   --glow: 0 10px 28px rgba(255, 140, 50, .32);
   --ring-gap: #0d0b22;
   --vinyl:
-    conic-gradient(from 20deg, transparent 0 12%, rgba(255, 255, 255, .07) 16%, transparent 21% 62%, rgba(255, 255, 255, .06) 66%, transparent 71%),
-    repeating-radial-gradient(circle, #0c0b12 0 1.4px, #22202c 1.9px 3.4px);
+    radial-gradient(circle closest-side, transparent 0 64%, rgba(255, 255, 255, .09) 65.5%, transparent 67% 95%, rgba(255, 220, 180, .28) 97.5%, transparent 100%),
+    conic-gradient(from 20deg, transparent 0 10%, rgba(255, 255, 255, .17) 15%, transparent 22% 60%, rgba(255, 255, 255, .14) 65%, transparent 72%),
+    repeating-radial-gradient(circle closest-side, #221e3b 0 1.4px, #3a3560 1.9px 3.4px);
 }
 body, .mat-mdc-menu-panel.app-menu .mat-mdc-menu-item { font-family: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, sans-serif; }
 
@@ -729,7 +730,7 @@ body, .mat-mdc-menu-panel.app-menu .mat-mdc-menu-item { font-family: "Plus Jakar
 @media (min-width: 761px) {
   .shell { display: block; padding: 0; }
   .main { position: absolute; top: 0; right: 0; bottom: 0; left: 112px; border-radius: 0; }
-  .shell.has-song .main { padding-bottom: 124px; }
+  .shell.has-song .main { padding-bottom: 114px; }
 
   .sidebar {
     position: absolute; z-index: 40; top: 14px; bottom: 14px; left: 14px; width: 84px;
@@ -772,7 +773,7 @@ body, .mat-mdc-menu-panel.app-menu .mat-mdc-menu-item { font-family: "Plus Jakar
   .side-install:hover { background: rgba(255, 159, 28, .18); }
 
   /* the player floats as a dock over the canvas */
-  app-player-bar { position: absolute; z-index: 35; left: 128px; right: 24px; bottom: 16px; display: flex; justify-content: center; pointer-events: none; }
+  app-player-bar { position: absolute; z-index: 35; left: 128px; right: 24px; bottom: 6px; display: flex; justify-content: center; pointer-events: none; }
   .bar { width: min(100%, 1120px); margin: 0 auto; height: 90px; padding: 0 16px 0 12px; gap: 18px; pointer-events: auto; border-radius: 28px;
     grid-template-columns: minmax(200px, 1fr) minmax(300px, 1.35fr) minmax(170px, 1fr); }
   .bar-center { gap: 8px; padding: 4px 0; }
@@ -873,7 +874,7 @@ body, .mat-mdc-menu-panel.app-menu .mat-mdc-menu-item { font-family: "Plus Jakar
 .card-disc {
   position: absolute; z-index: 0; top: 5%; left: 20%; width: 90%; height: 90%; border-radius: 50%;
   background: radial-gradient(circle, #0a0918 0 3%, #ffb547 3.6% 14%, #ff5e7e 14.5% 16%, transparent 16.5%), var(--vinyl);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .14), 0 0 18px rgba(255, 140, 50, .12);
   transition: left .5s cubic-bezier(.2, .8, .2, 1);
 }
 .card:hover .card-disc, .card:focus-visible .card-disc, .card.active .card-disc { left: 30%; }
@@ -1232,3 +1233,420 @@ body, .mat-mdc-menu-panel.app-menu .mat-mdc-menu-item { font-family: "Plus Jakar
   body:has(.shell.has-song) .mat-mdc-snack-bar-container.app-toast { margin-bottom: calc(166px + env(safe-area-inset-bottom)); }
   body:has(.shell.np-open) .mat-mdc-snack-bar-container.app-toast { margin-bottom: calc(24px + env(safe-area-inset-bottom)); }
 }
+
+/* Now Playing queue: space above "Next from: ..." when "Next in queue" is shown above it */
+.q-head.q-sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--glass-line); }
+
+/* =====================================================================
+   RAIL: record crate (playlists).
+   Desktop / tablet only; the phone tab bar is unchanged.
+   Collapsed rail = 64px of room: every piece is designed to fit that.
+   ===================================================================== */
+
+@media (min-width: 761px) {
+  /* ---------- record crate (playlists) ---------- */
+  .lib-item { gap: 12px; padding: 6px 6px; border-radius: 16px; }
+  .crate { position: relative; flex: none; width: 52px; height: 44px; }
+  .crate-disc {
+    position: absolute; top: 4px; left: 14px; width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--pc) 0 22%, rgba(0, 0, 0, .55) 23% 26%, transparent 27%), var(--vinyl);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .12);
+    transition: left .45s cubic-bezier(.2, .8, .2, 1);
+  }
+  .sidebar .lib-item .crate img {
+    position: relative; z-index: 1; width: 40px; height: 40px; margin-top: 2px; border-radius: 9px; object-fit: cover;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .06); transform: none;
+  }
+  .crate::before { /* the playlist's colour along the sleeve's spine */
+    content: ''; position: absolute; z-index: 2; left: 0; top: 6px; width: 3px; height: 32px; border-radius: 3px;
+    background: var(--pc); box-shadow: 0 0 8px var(--pc);
+  }
+  .lib-item:hover .crate-disc, .lib-item.active .crate-disc { left: 20px; }
+  .lib-item:hover .crate-disc { animation: spin 3s linear infinite; }
+  .lib-item.playing .crate-disc { left: 20px; animation: spin 2.4s linear infinite; }
+  .sidebar .lib-item:hover .crate img { transform: rotate(-4deg); }
+  .sidebar .lib-item.active .crate img { box-shadow: 0 0 0 2px var(--green), 0 6px 16px rgba(255, 159, 28, .35); }
+  .lib-item.live { background: linear-gradient(90deg, color-mix(in srgb, var(--pc) 22%, transparent), transparent 85%); }
+  .lib-item.live .crate img { box-shadow: 0 0 0 2px var(--pc), 0 0 16px var(--pc); }
+  .crate-eq {
+    position: absolute; z-index: 3; left: 3px; bottom: 0; display: grid; place-items: center; width: 22px; height: 18px;
+    border-radius: 6px; background: rgba(10, 9, 24, .78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  .crate-eq .eq { height: 11px; gap: 1.5px; }
+  .crate-eq .eq i { width: 2.5px; background: var(--green); }
+  .lib-item.live small { color: var(--green); font-weight: 600; }
+
+}
+
+/* Menus (sort, song options, Now Playing): Material reads the label font from these tokens.
+   Without them the menu text fell back to the browser's serif font. */
+.mat-mdc-menu-panel.app-menu {
+  --mat-menu-item-label-text-font: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, sans-serif;
+  --mat-menu-item-label-text-size: 14px;
+  --mat-menu-item-label-text-weight: 600;
+  --mat-menu-item-label-text-line-height: 20px;
+  --mat-menu-item-label-text-tracking: 0;
+}
+.mat-mdc-menu-panel.app-menu .mat-mdc-menu-item { border-radius: 10px; margin: 0 6px; transition: background .15s; }
+.mat-mdc-menu-panel.app-menu .mat-mdc-menu-item:hover { background: rgba(255, 255, 255, .07); }
+.mat-mdc-menu-panel.app-menu .mat-mdc-menu-item .mat-icon { color: var(--green); }
+
+/* Shorter windows (laptops, browser with bookmarks bar): tighter rail so the playlists keep their room. */
+@media (min-width: 761px) and (max-height: 860px) {
+  .sidebar { top: 10px; bottom: 10px; padding: 10px 10px; gap: 4px; }
+  .brand { padding-bottom: 10px; }
+  .brand-logo { width: 38px; height: 38px; }
+  .nav-card { gap: 2px; }
+  .nav-item { height: 42px; }
+  .lib-card { margin-top: 4px; padding-top: 8px; }
+  .lib-head { padding-bottom: 6px; }
+  .lib-item { padding-top: 4px; padding-bottom: 4px; }
+  .side-install { height: 42px; }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .nav-item { height: 38px; }
+  .lib-head { display: none; } /* the crate starts right under the menu */
+}
+
+/* Phones: the record behind each card is too small to read, so the cover looked pushed to the left.
+   On phones the cover fills the whole card (the record stays on Now Playing, the mini player and playlist headers). */
+@media (max-width: 760px) {
+  .card-art { width: 100%; }
+  .card-disc { display: none; }
+  .card:hover .card-art { transform: none; }
+}
+
+/* =====================================================================
+   Phone header: tappable logo (back to the top of Home) + "Your Dhun" button,
+   and the "Your Dhun" bottom sheet.
+   ===================================================================== */
+.home-id, .you-btn { display: none; }
+@media (max-width: 760px) {
+  .home-id {
+    display: flex; align-items: center; gap: 10px; flex: none; padding: 4px 8px 4px 0; border: 0; border-radius: 999px;
+    background: transparent; color: inherit; font: inherit; cursor: pointer; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .home-id:active { transform: scale(.95); }
+  .home-head { justify-content: space-between; }
+  .you-btn {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; margin-left: auto; border: 0; border-radius: 50%;
+    background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer;
+    box-shadow: 0 0 0 2px rgba(255, 159, 28, .55), 0 6px 16px rgba(0, 0, 0, .35); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .you-btn:active { transform: scale(.92); }
+  .you-btn .mat-icon { font-size: 24px; width: 24px; height: 24px; }
+}
+
+.you-overlay {
+  position: fixed; inset: 0; z-index: 80; background: rgba(5, 4, 15, .6);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fade-in .25s ease;
+}
+.you-sheet {
+  position: fixed; z-index: 81; left: 0; right: 0; bottom: 0; margin: 0; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; outline: 0; /* margin 0: global `section` margin would lift it off the bottom */
+  padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(255, 159, 28, .20), transparent 60%),
+    radial-gradient(90% 55% at 100% 0%, rgba(255, 94, 126, .16), transparent 62%),
+    linear-gradient(180deg, #221d4a 0%, #14112f 100%);
+  border: 1px solid rgba(255, 255, 255, .1); border-bottom: 0; border-radius: 30px 30px 0 0;
+  box-shadow: 0 -24px 70px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
+  animation: sheet-up .42s cubic-bezier(.2, .8, .2, 1); transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+}
+.you-sheet.dragging { transition: none; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.you-sheet > :not(.you-drag) { animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.you-sheet > :nth-child(2) { animation-delay: .08s; } .you-sheet > :nth-child(3) { animation-delay: .14s; }
+.you-sheet > :nth-child(4) { animation-delay: .2s; } .you-sheet > :nth-child(5) { animation-delay: .26s; }
+
+.you-drag { position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 0 16px 6px; touch-action: none; background: linear-gradient(180deg, rgba(34, 29, 74, .96) 70%, transparent); border-radius: 30px 30px 0 0; }
+.you-grip { display: block; width: 44px; height: 5px; margin: 0 auto; padding: 0; border-radius: 3px; background: rgba(255, 255, 255, .28); position: relative; top: 9px; }
+.you-head { display: flex; align-items: center; gap: 14px; padding: 26px 0 12px 4px; }
+.you-avatar {
+  position: relative; display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%;
+  background: var(--grad); color: #1a1100; box-shadow: 0 0 0 4px rgba(255, 159, 28, .18), 0 10px 26px rgba(255, 140, 50, .45);
+}
+.you-avatar::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255, 159, 28, .5); animation: you-ring 2.6s ease-out infinite; }
+@keyframes you-ring { 0% { transform: scale(.96); opacity: .8; } 100% { transform: scale(1.16); opacity: 0; } }
+.you-avatar .mat-icon { font-size: 32px; width: 32px; height: 32px; }
+.you-name { flex: 1; min-width: 0; }
+.you-name h2 { font-family: var(--display); font-size: 26px; font-weight: 800; line-height: 1.05; background: linear-gradient(90deg, #fff, #ffe1b8 60%, #ff9f8a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.you-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 10px 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .08); color: var(--muted); font-size: 12px; font-weight: 600; }
+.you-pill .mat-icon { font-size: 15px; width: 15px; height: 15px; color: var(--green); }
+.you-x {
+  display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .09); color: #fff; cursor: pointer; transition: background .2s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.you-x:hover { background: rgba(255, 255, 255, .16); } .you-x:active { transform: scale(.9); }
+.you-x:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.you-x .mat-icon { font-size: 22px; width: 22px; height: 22px; }
+
+.you-stats { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 10px; margin: 6px 0 14px; }
+.you-stat {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; min-width: 0; min-height: 96px; padding: 12px 13px; overflow: hidden;
+  border-radius: 20px; color: inherit; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .09);
+  transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background .2s;
+}
+.you-stat > .mat-icon { position: absolute; top: 10px; right: 10px; font-size: 20px; width: 20px; height: 20px; color: var(--green); opacity: .9; }
+.you-stat:nth-child(1) > .mat-icon { color: #ff6b8b; } .you-stat:nth-child(3) > .mat-icon { color: #ffd166; }
+.you-stat b { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.05; background: linear-gradient(90deg, #fff, #ffd9a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.you-stat b.you-artist { font-size: 17px; line-height: 1.5; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.you-stat span { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+a.you-stat:active { transform: scale(.95); background: rgba(255, 255, 255, .1); }
+
+
+
+.you-list { display: flex; flex-direction: column; margin-bottom: 14px; border-radius: 22px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); overflow: hidden; }
+.you-row {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 0; background: transparent; color: #fff;
+  font: inherit; text-align: left; cursor: pointer; transition: background .15s;
+}
+.you-row + .you-row { border-top: 1px solid rgba(255, 255, 255, .07); }
+.you-row:active, .you-row:hover { background: rgba(255, 255, 255, .07); }
+.you-ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: rgba(255, 159, 28, .14); color: var(--green); }
+.you-ic .mat-icon { font-size: 23px; width: 23px; height: 23px; }
+.you-lbl { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.you-lbl small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.you-go { flex: none; color: rgba(255, 255, 255, .35); }
+.you-row:disabled { opacity: .42; cursor: default; }
+.you-row.danger { background: rgba(255, 94, 110, .13); }
+.you-row.danger .you-ic { background: rgba(255, 94, 110, .22); color: #ff7a8a; }
+.you-row.danger .you-lbl { color: #ffb0b8; } .you-row.danger .you-go { color: #ff7a8a; }
+
+.you-about { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 6px 0; color: var(--muted); font-size: 12px; line-height: 1.5; text-align: left; }
+.you-about img { width: 34px; height: 34px; flex: none; border-radius: 11px; box-shadow: var(--glow); }
+.you-about b { display: block; color: #fff; font-family: var(--display); font-size: 15px; }
+
+/* Phones: size shelf cards to the screen (about 2.4 across, so the next card always peeks in, as in Spotify).
+   Large phones keep the 152px cards; small ones get smaller cards instead of two huge ones. */
+@media (max-width: 760px) {
+  .shelf { grid-auto-columns: clamp(112px, calc((100vw - 40px) / 2.4), 152px); gap: 12px; }
+  .shelf.artists { grid-auto-columns: clamp(92px, 29vw, 120px); }
+  .shelf .card-title { margin-bottom: 2px; }
+}
+@media (max-width: 380px) {
+  .shelf .card-title { font-size: 13px; }
+  .shelf .card-sub { font-size: 12px; }
+  .shelf .card-art { margin-bottom: 8px; }
+  .shelf .card-art > img, .shelf .card-art { border-radius: 12px; }
+  .sec-head h2 { font-size: 18px; }
+}
+
+/* =====================================================================
+   PHONE PERFORMANCE. Measured on a phone-size screen with the CPU slowed 4x:
+   looping glow/shimmer effects, a width-animated progress line and frosted-glass
+   blur kept the processor ~100% busy. Phones get the same look made cheap:
+   still glows instead of pulsing ones, a GPU-only progress line, and near-solid
+   bars instead of live blur. Desktop is unchanged.
+   ===================================================================== */
+/* progress line: scaled on the GPU instead of animating its width (no layout every frame) */
+.mini-progress i { width: 100%; transform-origin: left center; transition: transform .25s linear; will-change: transform; }
+
+@media (max-width: 760px) {
+  /* loops that repaint every frame (shadow / gradient-position animations) -> still */
+  .sec-head h2::before, .brand-logo, .greeting, .chip.on, .moment::before, .you-avatar::after { animation: none !important; }
+  .moment::before { display: none; }
+  .sec-head h2::before { box-shadow: 0 0 12px rgba(255, 140, 50, .7); }
+  .bar.playing .seek .range { box-shadow: none; }
+
+  /* no fade-in on scroll: it turns every card and section into its own GPU layer, and with music playing
+     the phone re-composites ~60 layers on every frame */
+  .page > section, .shelf > * { animation: none !important; }
+  /* sections that are off screen are skipped entirely while the page updates (playing time, progress) */
+  .page > section { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+
+  /* the background aurora keeps its colours but stops drifting (a 150%-of-screen layer moving every frame) */
+  .shell::after { animation: none !important; }
+
+  /* frosted glass -> near-solid (live blur is re-computed on every scroll frame) */
+  .sidebar, .bar, .topbar, .chips, .card-more, .crate-eq, .q-panel, .pl-bar.solid, .track.head {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .sidebar { background: rgba(20, 17, 44, .97); }
+  .bar { background: rgba(26, 22, 56, .97); isolation: isolate; } /* keeps the song-coloured glow layered inside the bar (the blur used to do this) */
+  .chips, .home-head { background: rgb(20, 18, 42); }
+  .topbar { background: rgb(17, 15, 38); }
+  .card-more { background: rgba(10, 9, 24, .72); }
+  .pl-bar.solid { background: color-mix(in srgb, var(--c, #333) 30%, #110f26); }
+}
+
+/* =====================================================================
+   LAPTOP / DESKTOP PERFORMANCE: the same fixes as phones (measured at 1440x900, CPU 4x slower:
+   the processor was 100% busy even with nothing playing). Looks stay the same: still glows instead
+   of pulsing ones, near-solid panels instead of live blur, no fade-in on scroll, still aurora.
+   ===================================================================== */
+@media (min-width: 761px) {
+  /* loops that repaint every frame (shadow / gradient-position / SVG animations) -> still */
+  .sec-head h2::before, .brand-logo, .greeting, .chip.on, .moment::before { animation: none !important; }
+  .moment::before { display: none; }
+  .sec-head h2::before { box-shadow: 0 0 12px rgba(255, 140, 50, .7); }
+  .brand-logo { box-shadow: 0 8px 26px rgba(255, 140, 50, .4); }
+  .bar.playing .seek .range { box-shadow: none; }
+
+  /* no fade-in on scroll (every card / section becomes its own GPU layer) and skip off-screen sections */
+  .page > section, .shelf > * { animation: none !important; }
+  .page > section { content-visibility: auto; contain-intrinsic-size: auto 360px; }
+
+  /* the background aurora keeps its colours but stops drifting */
+  .shell::after { animation: none !important; }
+
+  /* frosted glass -> near-solid panels (live blur is re-computed whenever anything behind it moves) */
+  .sidebar, .bar, .topbar, .card-more, .crate-eq, .q-panel, .pl-bar.solid, .track.head, .pl-top {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .sidebar { background: rgba(22, 19, 48, .97); }
+  .bar { background: rgba(26, 22, 56, .97); isolation: isolate; } /* keeps the song-coloured glow layered inside the dock */
+  .topbar { background: linear-gradient(180deg, rgb(15, 13, 36) 0%, rgba(15, 13, 36, .96) 100%); }
+  .card-more { background: rgba(10, 9, 24, .72); }
+  .track.head, .track.head:hover { background: rgb(16, 14, 38); }
+  .pl-bar.solid { background: color-mix(in srgb, var(--c, #333) 30%, #110f26); }
+  .q-panel { background: rgba(13, 11, 34, .72); }
+}
+
+/* The aurora no longer drifts, so it no longer needs to be 150% of the screen. Same colours and the same
+   on-screen spots (positions/sizes converted from the 150% layer), but a screen-sized layer is far cheaper
+   to composite while scrolling (laptop test: 12 -> 18 fps with the CPU slowed 4x). */
+.shell::after {
+  inset: 0;
+  background:
+    radial-gradient(42% 36% at 17% 20%, rgba(255, 159, 28, .11), transparent 70%),
+    radial-gradient(39% 36% at 83% 68%, rgba(255, 94, 126, .10), transparent 70%),
+    radial-gradient(36% 33% at 47% 107%, rgba(124, 92, 255, .12), transparent 70%);
+}
+
+
+/* =====================================================================
+   NAVIGATION: Home · Search · Library (sidebar and phone tabs), Liked Songs + Recents pinned
+   in "Your Library", "You" at the bottom of the web sidebar, the Library page, and the
+   "Your Dhun" panel shown as a floating panel on web (a bottom sheet on phones).
+   ===================================================================== */
+.you-about em { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--muted); font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 700; vertical-align: 2px; }
+
+/* pinned items in the sidebar crate: an icon tile instead of a cover */
+.crate-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; margin-top: 2px; border-radius: 9px; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .45); }
+.crate-ic .mat-icon { font-size: 22px; width: 22px; height: 22px; }
+
+/* "You" button at the bottom of the web sidebar */
+.side-you { display: none; }
+@media (min-width: 761px) {
+  .side-you {
+    display: flex; align-items: center; gap: 12px; flex: none; width: 100%; margin-top: 6px; padding: 10px 10px 4px;
+    border: 0; border-top: 1px solid var(--glass-line); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: nowrap;
+  }
+  .side-you-av {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--grad); color: #1a1100;
+    box-shadow: 0 0 0 3px rgba(255, 159, 28, .18), 0 8px 20px rgba(255, 140, 50, .35); transition: transform .22s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .side-you:hover .side-you-av { transform: scale(1.06); }
+  .side-you-av .mat-icon { font-size: 24px; width: 24px; height: 24px; }
+  .side-you .label { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .side-you .label b { font-size: 14px; font-weight: 700; }
+  .side-you .label small { color: var(--muted); font-size: 12px; }
+
+  /* the profile panel floats next to the sidebar instead of rising from the bottom */
+  .you-sheet {
+    left: 118px; right: auto; bottom: 16px; width: 390px; max-height: calc(100vh - 32px);
+    border-bottom: 1px solid rgba(255, 255, 255, .1); border-radius: 26px; padding-bottom: 20px;
+    animation: you-panel-in .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  @keyframes you-panel-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+  .you-overlay { background: rgba(5, 4, 15, .35); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .you-drag { border-radius: 26px 26px 0 0; touch-action: auto; }
+  .you-grip { visibility: hidden; height: 0; }
+  .you-head { padding-top: 18px; }
+}
+@media (min-width: 761px) and (max-height: 700px) { .side-you .label small { display: none; } }
+
+/* Library page */
+.lib-page { max-width: 860px; }
+.lib-page-head { padding: 22px 0 18px; }
+.lib-page-head h1 { font-family: var(--display); font-size: 34px; font-weight: 800; line-height: 1.1; background: linear-gradient(90deg, #fff 0%, #ffe1b8 55%, #ff9f8a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lib-page-head p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.lib-list { display: flex; flex-direction: column; gap: 4px; }
+.lib-row {
+  display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 18px; color: inherit;
+  transition: background .2s, transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+.lib-row:hover { background: rgba(255, 255, 255, .05); transform: translateX(3px); }
+.lib-row:active { background: rgba(255, 255, 255, .08); }
+.lib-row.live { background: linear-gradient(90deg, color-mix(in srgb, var(--pc) 20%, transparent), transparent 85%); }
+.lib-art { position: relative; flex: none; width: 60px; height: 60px; }
+.lib-art img, .lib-art-ic { width: 60px; height: 60px; border-radius: 14px; object-fit: cover; box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+.lib-art-ic { display: grid; place-items: center; color: #fff; }
+.lib-art-ic .mat-icon { font-size: 30px; width: 30px; height: 30px; }
+.lib-art::before { content: ''; position: absolute; z-index: 1; left: -4px; top: 12px; width: 3px; height: 36px; border-radius: 3px; background: var(--pc); box-shadow: 0 0 8px var(--pc); }
+.lib-row.live .lib-art img, .lib-row.live .lib-art-ic { box-shadow: 0 0 0 2px var(--pc), 0 0 16px var(--pc); }
+.lib-eq { position: absolute; z-index: 2; left: 4px; bottom: 4px; display: grid; place-items: center; width: 24px; height: 20px; border-radius: 6px; background: rgba(10, 9, 24, .8); }
+.lib-eq .eq { height: 12px; gap: 1.5px; } .lib-eq .eq i { width: 2.5px; background: var(--green); }
+.lib-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.3; }
+.lib-text b { overflow: hidden; font-size: 16px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.lib-text small { color: var(--muted); font-size: 13px; }
+.lib-row.live .lib-text small { color: var(--green); font-weight: 600; }
+.lib-go { flex: none; color: rgba(255, 255, 255, .3); }
+@media (max-width: 760px) {
+  .lib-page-head { padding: 18px 0 12px; }
+  .lib-page-head h1 { font-size: 28px; }
+  .lib-row { padding: 7px 4px; }
+  .lib-row:hover { transform: none; background: transparent; }
+  .lib-art, .lib-art img, .lib-art-ic { width: 56px; height: 56px; }
+}
+
+/* Home without the playlist chips: a little space between the phone header and the first card */
+@media (max-width: 760px) { .home-head + .moments { margin-top: 14px; } }
+
+/* Library page = the sidebar's record crate, bigger: each cover is a sleeve with its record peeking out
+   (label in the playlist's colour). The playing one slides its record out and spins it. */
+.lib-art { width: 92px; }
+.lib-art img, .lib-art-ic { position: relative; z-index: 1; }
+.lib-disc {
+  position: absolute; z-index: 0; top: 5px; left: 28px; width: 50px; height: 50px; border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--pc) 0 22%, rgba(0, 0, 0, .55) 23% 26%, transparent 27%), var(--vinyl);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .12);
+  transition: left .45s cubic-bezier(.2, .8, .2, 1);
+}
+.lib-row:hover .lib-disc { left: 36px; }
+.lib-row.live .lib-disc { left: 40px; }
+.lib-row.playing .lib-disc { animation: spin 2.6s linear infinite; }
+.lib-art::before { z-index: 2; }
+.lib-eq { z-index: 3; }
+@media (max-width: 760px) {
+  .lib-art { width: 86px; }
+  .lib-disc { top: 5px; left: 26px; width: 46px; height: 46px; }
+  .lib-row:hover .lib-disc { left: 26px; }
+  .lib-row.live .lib-disc { left: 38px; }
+}
+
+/* Library filter chips (All · Liked · Recents · Playlists) */
+.lib-chips { display: flex; gap: 8px; margin: 0 0 16px; overflow-x: auto; scrollbar-width: none; }
+.lib-chips::-webkit-scrollbar { display: none; }
+.lib-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; height: 36px; padding: 0 14px 0 11px; border-radius: 999px;
+  border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .05); color: #dcd8f2; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: background .2s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.lib-chip .mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--muted); }
+.lib-chip:hover { background: rgba(255, 255, 255, .1); }
+.lib-chip:active { transform: scale(.95); }
+.lib-chip.on { border-color: transparent; background: var(--grad); color: #1a1100; box-shadow: var(--glow); }
+.lib-chip.on .mat-icon { color: #1a1100; }
+.lib-songs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; }
+.lib-songs-head h2 { font-family: var(--display); font-size: 22px; font-weight: 700; }
+.lib-songs-head p { color: var(--muted); font-size: 13px; }
+.lib-songs-actions { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 760px) {
+  .lib-chips { margin: 0 -16px 14px; padding: 0 16px; }
+  .lib-songs-head h2 { font-size: 20px; }
+}
+
+/* phone header: the profile button is the same size as the Dhun logo (36px); its ring sits inside */
+@media (max-width: 760px) {
+  .you-btn { width: 36px; height: 36px; box-shadow: inset 0 0 0 2px rgba(255, 159, 28, .55), 0 4px 12px rgba(0, 0, 0, .3); }
+  .you-btn .mat-icon { font-size: 21px; width: 21px; height: 21px; }
+}
+
+/* Play / pause buttons: a gentle press instead of a big springy squash, and no pulsing rings while playing */
+.play-btn, .big-play, .round-play, .pl-bar-play, .moment-play, .you-play, .dd-play {
+  transition: transform .15s ease, filter .2s, box-shadow .2s, background .2s;
+}
+.play-btn:hover, .bar .play-btn:hover, .big-play:hover:not(:disabled), .round-play:hover, .pl-bar-play:hover { transform: scale(1.03); }
+.play-btn:active, .bar .play-btn:active, .big-play:active:not(:disabled), .round-play:active, .pl-bar-play:active, .moment-play:active { transform: scale(.96); }
+.bar .play-btn::before, .bar.playing .play-btn::before { animation: none !important; opacity: 0; }

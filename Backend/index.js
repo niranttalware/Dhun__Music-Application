@@ -13,7 +13,10 @@ const port = process.env.PORT || 3000;
 const JAMENDO_CLIENT_ID = process.env.JAMENDO_CLIENT_ID;
 
 app.set("trust proxy", 1); // so req.ip / req.protocol are right behind a host's proxy
-app.use(cors({ origin: process.env.CORS_ORIGIN || true }));
+// CORS_ORIGIN = the website address(es) allowed to call this API. Several are separated by commas,
+// e.g. "http://localhost:4200,http://192.168.1.5:4200" to also test from a phone. Empty = anyone.
+const corsOrigins = (process.env.CORS_ORIGIN || "").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+app.use(cors({ origin: corsOrigins.length === 0 ? true : corsOrigins.length === 1 ? corsOrigins[0] : corsOrigins }));
 app.use(express.json());
 
 init()

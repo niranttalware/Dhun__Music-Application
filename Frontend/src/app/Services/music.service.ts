@@ -6,7 +6,10 @@ import { PlaylistMeta } from '../playlists';
 import { API_URL } from '../api-base';
 
 // Local development talks to your own backend; the deployed app uses API_URL (see api-base.ts).
-const API_BASE = isDevMode() ? 'http://localhost:3000' : API_URL;
+// In development the backend is on port 3000 of whichever computer serves the app. Using the page's own
+// host (not a fixed "localhost") lets a phone on the same Wi-Fi open http://<PC address>:4200 and still reach it.
+const DEV_API = typeof location !== 'undefined' ? `${location.protocol}//${location.hostname}:3000` : 'http://localhost:3000';
+const API_BASE = isDevMode() ? DEV_API : API_URL;
 
 @Injectable({
   providedIn: 'root',

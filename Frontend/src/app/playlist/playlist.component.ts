@@ -157,17 +157,17 @@ export class PlaylistComponent implements OnInit, OnDestroy {
     return !!st.song && this.base.some((s) => songKey(s) === songKey(st.song));
   }
 
-  play(song: any) { this.player.playSong(song, this.songs); }
+  play(song: any) { this.player.playSong(song, this.songs, this.name); }
 
   playAll(st: { song: any | null }) {
     if (!this.songs.length) return;
     if (this.playingHere(st)) this.player.togglePlayPause();
-    else this.player.playList(this.songs);
+    else this.player.playList(this.songs, undefined, this.name);
   }
 
   shuffleAll() {
     if (!this.songs.length) return;
-    this.player.playList(this.songs, true);
+    this.player.playList(this.songs, true, this.name);
   }
 
   trackById = (_: number, s: any) => songKey(s);

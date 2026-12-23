@@ -1,0 +1,45 @@
+@if (open) {
+  <div class="you-overlay" [style.opacity]="sheetFade" (click)="close()" aria-hidden="true"></div>
+  <section class="you-sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="youTitle"
+    [style.transform]="sheetDy ? 'translateY(' + sheetDy + 'px)' : null" [class.dragging]="sheetDragging">
+    <!-- the grip and header can be dragged down to close (phones) -->
+    <div class="you-drag" (touchstart)="sheetTouchStart($event)" (touchmove)="sheetTouchMove($event)" (touchend)="sheetTouchEnd()" (touchcancel)="sheetTouchEnd()">
+      <span class="you-grip" aria-hidden="true"></span>
+      <header class="you-head">
+        <span class="you-avatar" aria-hidden="true"><mat-icon>person</mat-icon></span>
+        <div class="you-name"><h2 id="youTitle">Your Dhun</h2><span class="you-pill"><mat-icon>smartphone</mat-icon>Guest · this device</span></div>
+        <button type="button" class="you-x" (click)="close()" aria-label="Close"><mat-icon>close</mat-icon></button>
+      </header>
+    </div>
+
+    <div class="you-stats">
+      <a class="you-stat" [routerLink]="['/playlist', likedName]" (click)="close()">
+        <mat-icon>favorite</mat-icon><b>{{ likedCount }}</b><span>Liked</span>
+      </a>
+      <a class="you-stat" [routerLink]="['/playlist', recentsName]" (click)="close()">
+        <mat-icon>history</mat-icon><b>{{ recent.length }}</b><span>Played</span>
+      </a>
+      <div class="you-stat wide">
+        <mat-icon>star</mat-icon><b class="you-artist">{{ topArtist || '—' }}</b><span>Top artist</span>
+      </div>
+    </div>
+
+    <div class="you-list">
+      @if (canInstall) {
+        <button type="button" class="you-row" (click)="install()">
+          <span class="you-ic"><mat-icon>install_mobile</mat-icon></span><span class="you-lbl">Install app<small>Add Dhun to your home screen or desktop</small></span><mat-icon class="you-go">chevron_right</mat-icon>
+        </button>
+      }
+      <button type="button" class="you-row" (click)="shareApp()">
+        <span class="you-ic"><mat-icon>share</mat-icon></span><span class="you-lbl">Share Dhun<small>Send the app to a friend</small></span><mat-icon class="you-go">chevron_right</mat-icon>
+      </button>
+      <button type="button" class="you-row" [class.danger]="confirmClear" (click)="clearHistory()" [disabled]="!recent.length">
+        <span class="you-ic"><mat-icon>delete_sweep</mat-icon></span>
+        <span class="you-lbl">{{ confirmClear ? 'Tap again to confirm' : 'Clear listening history' }}<small>{{ confirmClear ? 'Your liked songs are kept' : 'Empties Recents on this device' }}</small></span>
+        <mat-icon class="you-go">{{ confirmClear ? 'warning' : 'chevron_right' }}</mat-icon>
+      </button>
+    </div>
+
+    <p class="you-about"><img src="favicon.svg" alt=""><span><b>Dhun <span lang="hi">धुन</span> <em>Version {{ version }}</em></b>Music for every moment of your day.<br>Your likes and history stay on this device.</span></p>
+  </section>
+}

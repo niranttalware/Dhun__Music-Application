@@ -11,6 +11,8 @@ const VOLUME_KEY = 'playerVolume';
 const SESSION_KEY = 'playerSession';
 const MAX_SAVED_QUEUE = 300;
 const RECENT_KEY = 'recentlyPlayed';
+/** Context name while autoplay adds similar songs after the list ran out. */
+export const AUTOPLAY_CONTEXT = 'Autoplay · similar songs';
 const MAX_RECENT = 50;
 
 function readRecent(): any[] {
@@ -59,11 +61,17 @@ export class MusicPlayerService {
   private upcoming = new BehaviorSubject<any[]>([]);
   /** How many songs right after the current one were put there by the user (Play next / Add to queue). They play before the rest of the playlist. */
   private userCount = 0;
+  /** Where the current list came from, shown as "Playing from …" (a playlist, Liked Songs, Recents, a mix, search…). */
+  private context = new BehaviorSubject<string>('');
+  /** How many of the upcoming songs are the user's own queue (Now Playing shows them as "Next in queue"). */
+  private userUp = new BehaviorSubject<number>(0);
 
   readonly currentSong$ = this.song.asObservable();
   readonly isPlaying$ = this.playing.asObservable();
   readonly liked$ = this.liked.asObservable();
   readonly upNext$ = this.upcoming.asObservable();
+  readonly context$ = this.context.asObservable();
+  readonly userUp$ = this.userUp.asObservable();
   /** Cheap stream for list items: only changes when the song or play state changes. */
   readonly status$ = combineLatest({ song: this.song, playing: this.playing });
   /** Everything the player bar / Now Playing page needs. */
@@ -130,29 +138,52 @@ export class MusicPlayerService {
 
   /* ---------------- playback ---------------- */
 
-  /** Play `song`. Pass `list` to make it the queue (Next/Previous stay inside that list). */
-  playSong(song: any, list?: any[]) {
+  /**
+   * Play `song`. Pass `list` to make it the queue (Next/Previous stay inside that list) and
+   * `context` to name where it came from ("Playing from …"). Like Spotify, songs you added
+   * with Play next / Add to queue are kept and still play first.
+   */
+  playSong(song: any, list?: any[], context?: string) {
     if (!song) return;
     const key = songKey(song);
     if (this.isCurrent(song) && (!list?.length || this.sameQueue(list))) { this.togglePlayPause(); return; } // same song: pause / resume
 
-    if (list?.length) this.queue = [...list];
-    else if (!this.queue.some((s) => songKey(s) === key)) this.queue = [song];
+    const mineIdx = this.order.slice(this.pos + 1, this.pos + 1 + this.userCount);
+    const mine = mineIdx.map((n) => this.queue[n]);
+    let replaced = true;
+    if (list?.length) { this.queue = [...list]; this.context.next(context ?? ''); }
+    else if (!this.queue.some((s) => songKey(s) === key)) { this.queue = [song]; this.context.next(context ?? ''); }
+    else replaced = false; // a song from the current queue: keep the queue (and the user's songs where they are)
 
     let i = this.queue.findIndex((s) => songKey(s) === key);
-    if (i < 0) { this.queue = [song]; i = 0; }
-    this.buildOrder(i);
+    if (i < 0) { this.queue = [song]; i = 0; replaced = true; }
+    const keep = replaced
+      ? this.appendUserSongs(mine.filter((s) => songKey(s) !== key))
+      : mineIdx.filter((n) => n !== i);
+    this.buildOrder(i, keep);
     this.load(this.queue[i]);
   }
 
   /** Play a whole list from the top (or a random song when shuffle is on). */
-  playList(list: any[], shuffle?: boolean) {
+  playList(list: any[], shuffle?: boolean, context?: string) {
     if (!list?.length) return;
     if (shuffle != null) this.shuffle.next(shuffle);
     const start = this.shuffle.value ? Math.floor(Math.random() * list.length) : 0;
+    const mine = this.pendingUserSongs();
     this.queue = [...list];
-    this.buildOrder(start);
+    this.context.next(context ?? '');
+    this.buildOrder(start, this.appendUserSongs(mine));
     this.load(this.queue[start]);
+  }
+
+  /** The user's own queued songs that have not played yet. */
+  private pendingUserSongs(): any[] {
+    return this.order.slice(this.pos + 1, this.pos + 1 + this.userCount).map((i) => this.queue[i]);
+  }
+
+  /** Put songs at the end of `queue` and return their indexes (they are placed right after the current song by buildOrder). */
+  private appendUserSongs(songs: any[]): number[] {
+    return songs.map((s) => { this.queue.push(s); return this.queue.length - 1; });
   }
 
   /** Insert a song right after the current one. */
@@ -248,9 +279,10 @@ export class MusicPlayerService {
   setShuffle(on: boolean) {
     if (on === this.shuffle.value) return;
     this.shuffle.next(on);
-    // Keep the current song playing and re-plan everything after it.
+    // Keep the current song playing and re-plan everything after it (the user's own queue stays next).
     const cur = this.pos >= 0 ? this.order[this.pos] : 0;
-    if (this.queue.length) this.buildOrder(cur);
+    const mine = this.order.slice(this.pos + 1, this.pos + 1 + this.userCount);
+    if (this.queue.length) this.buildOrder(cur, mine);
     this.saveSession();
   }
 
@@ -278,21 +310,27 @@ export class MusicPlayerService {
 
   /* ---------------- internals ---------------- */
 
-  /** Play order starting at queue index `start`; shuffled (Fisher-Yates) when shuffle is on. */
-  private buildOrder(start: number) {
-    this.userCount = 0;
-    const rest = this.queue.map((_, i) => i).filter((i) => i !== start);
+  /**
+   * Play order starting at queue index `start`; shuffled (Fisher-Yates) when shuffle is on.
+   * `mine` = queue indexes of the user's own queued songs: they always come right after the current song.
+   */
+  private buildOrder(start: number, mine: number[] = []) {
+    const skip = new Set([start, ...mine]);
+    const rest = this.queue.map((_, i) => i).filter((i) => !skip.has(i));
     if (this.shuffle.value) {
       for (let i = rest.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [rest[i], rest[j]] = [rest[j], rest[i]];
       }
-      this.order = [start, ...rest];
+      this.order = [start, ...mine, ...rest];
       this.pos = 0;
     } else {
-      this.order = this.queue.map((_, i) => i);
-      this.pos = start;
+      const inOrder = this.queue.map((_, i) => i).filter((i) => !mine.includes(i));
+      const at = inOrder.indexOf(start);
+      this.order = [...inOrder.slice(0, at + 1), ...mine, ...inOrder.slice(at + 1)];
+      this.pos = at;
     }
+    this.userCount = mine.length;
     this.queueChanged();
   }
 
@@ -304,6 +342,7 @@ export class MusicPlayerService {
     let next = this.order.slice(this.pos + 1).map((i) => this.queue[i]);
     if (this.repeat.value === 'all' && next.length < 20) next = next.concat(this.order.slice(0, this.pos).map((i) => this.queue[i]));
     this.upcoming.next(next.slice(0, 50));
+    this.userUp.next(Math.min(this.userCount, next.length));
   }
 
   private load(song: any, startAt = 0) {
@@ -321,6 +360,12 @@ export class MusicPlayerService {
     this.queueChanged();
     this.saveSession();
     this.rememberRecent(song);
+  }
+
+  /** "Your Dhun" → Clear listening history: empties Recents / Recently played on this device. */
+  clearRecent() {
+    this.recent.next([]);
+    this.save(RECENT_KEY, '[]');
   }
 
   private rememberRecent(song: any) {
@@ -389,6 +434,7 @@ export class MusicPlayerService {
           .slice(0, 10)
           .map((x) => x.c);
         if (!picks.length) return this.endQueue(auto);
+        this.context.next(AUTOPLAY_CONTEXT);
         const p = this.order.length;
         for (const c of picks) { this.queue.push(c); this.order.push(this.queue.length - 1); }
         this.userCount = 0;
@@ -516,7 +562,7 @@ export class MusicPlayerService {
     const orderWin = this.order.slice(startPos, startPos + MAX_SAVED_QUEUE);
     const queue = orderWin.map((i) => this.queue[i]);
     this.save(SESSION_KEY, JSON.stringify({
-      queue, pos: this.pos - startPos, time: this.time.value,
+      queue, pos: this.pos - startPos, time: this.time.value, context: this.context.value, user: this.userCount,
       shuffle: this.shuffle.value, repeat: this.repeat.value, muted: this.muted.value,
     }));
   }
@@ -534,6 +580,8 @@ export class MusicPlayerService {
         this.queue = s.queue;
         this.order = s.queue.map((_: any, i: number) => i);
         this.pos = Math.min(Math.max(0, s.pos | 0), s.queue.length - 1);
+        if (typeof s.context === 'string') this.context.next(s.context);
+        this.userCount = Math.max(0, Math.min(s.user | 0, s.queue.length - 1 - this.pos));
         if (s.shuffle) this.shuffle.next(true);
         if (['off', 'all', 'one'].includes(s.repeat)) this.repeat.next(s.repeat);
         if (s.muted && this.audio) { this.audio.muted = true; this.muted.next(true); }

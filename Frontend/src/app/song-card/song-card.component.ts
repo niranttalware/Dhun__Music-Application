@@ -14,6 +14,8 @@ export class SongCardComponent {
   @Input({ required: true }) song: any;
   /** The list this card belongs to, so Next / Previous stay inside it. */
   @Input() queue: any[] = [];
+  /** Where this list comes from, shown as "Playing from …". */
+  @Input() context = '';
 
   get status$() { return this.player.status$; }
 
@@ -24,6 +26,6 @@ export class SongCardComponent {
   }
 
   play() {
-    this.player.playSong(this.song, this.queue.length ? this.queue : [this.song]);
+    this.player.playSong(this.song, this.queue.length ? this.queue : [this.song], this.context);
   }
 }

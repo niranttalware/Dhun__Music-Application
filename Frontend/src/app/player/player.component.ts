@@ -16,6 +16,9 @@ import { formatTime, formatYear } from '../utils';
 export class PlayerComponent {
   get vm$() { return this.player.vm$; }
   get upNext$() { return this.player.upNext$; }
+  /** Where the queue came from ("Playing from …") and how many upcoming songs the user queued. */
+  get context$() { return this.player.context$; }
+  get userUp$() { return this.player.userUp$; }
   fmt = formatTime;
   year = formatYear;
   dragValue: number | null = null;

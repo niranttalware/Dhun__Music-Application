@@ -44,6 +44,8 @@ import { songKey } from '../utils';
 export class SongRowComponent {
   @Input({ required: true }) song: any;
   @Input() queue: any[] = [];
+  /** Where this list comes from, shown as "Playing from …". */
+  @Input() context = '';
   /** Small label before the artist, e.g. "Audius". */
   @Input() tag = '';
 
@@ -55,6 +57,6 @@ export class SongRowComponent {
 
   play(st: { song: any | null }) {
     if (this.isCurrent(st)) this.player.togglePlayPause();
-    else this.player.playSong(this.song, this.queue.length ? this.queue : [this.song]);
+    else this.player.playSong(this.song, this.queue.length ? this.queue : [this.song], this.context);
   }
 }

@@ -23,6 +23,8 @@ import { PlayerBarComponent } from './player-bar/player-bar.component';
 import { SongCardComponent } from './song-card/song-card.component';
 import { SongRowComponent } from './song-card/song-row.component';
 import { CoverFallbackDirective } from './cover-fallback.directive';
+import { LibraryComponent } from './library/library.component';
+import { YouSheetComponent } from './you-sheet/you-sheet.component';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { ServiceWorkerModule } from '@angular/service-worker';
 
@@ -37,6 +39,8 @@ import { ServiceWorkerModule } from '@angular/service-worker';
     SongCardComponent,
     SongRowComponent,
     CoverFallbackDirective,
+    LibraryComponent,
+    YouSheetComponent,
   ],
   imports: [
     BrowserModule,

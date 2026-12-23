@@ -1,49 +1,64 @@
 <div class="shell" [class.np-open]="onPlayer" [class.has-song]="hasSong$ | async">
   <nav class="sidebar" aria-label="Main" [class.closed]="railClosed"
-    (click)="closeRail($event)" (mouseleave)="railClosed = false" (focusin)="railClosed = false">
+    (click)="closeRail($event)" (mouseenter)="railClosed = false" (mouseleave)="railClosed = false" (focusin)="railClosed = false">
+    @let ctx = context$ | async;
+    @let vm = vm$ | async;
     <div class="side-card nav-card">
       <a class="brand" routerLink="/" (click)="goHome()" title="Home">
         <img class="brand-logo" src="favicon.svg" alt="" width="32" height="32">
         <span class="label">Dhun <small class="brand-dev" lang="hi">धुन</small></span>
       </a>
+
       <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" title="Home">
         <mat-icon>home</mat-icon><span class="label">Home</span>
       </a>
       <a class="nav-item" routerLink="/" [queryParams]="{ search: 1 }" title="Search">
         <mat-icon>search</mat-icon><span class="label">Search</span>
       </a>
-      <a class="nav-item" [routerLink]="['/playlist', recentsName]" routerLinkActive="active" title="Recents">
-        <mat-icon>history</mat-icon><span class="label">Recents</span>
+      <a class="nav-item" routerLink="/library" routerLinkActive="active" title="Your Library">
+        <mat-icon>library_music</mat-icon><span class="label">Library</span>
       </a>
-      <a class="nav-item" [routerLink]="['/playlist', likedName]" routerLinkActive="active" title="Liked Songs">
-        <mat-icon>favorite</mat-icon><span class="label">Liked Songs</span>
-      </a>
-      @if (canInstall) {
-        <button type="button" class="nav-item install" (click)="install()" title="Install app">
-          <mat-icon>install_desktop</mat-icon><span class="label">Install app</span>
-        </button>
-      }
     </div>
 
     <div class="side-card lib-card">
       <div class="lib-head"><mat-icon>library_music</mat-icon><span class="label">Your Library</span></div>
+      <!-- pinned first, like Spotify: Liked Songs and Recents -->
+      @for (pin of pins; track pin.name) {
+        <a class="lib-item pinned" [routerLink]="['/playlist', pin.name]" routerLinkActive="active" [title]="pin.name"
+          [style.--pc]="pin.color" [class.live]="ctx === pin.name" [class.playing]="ctx === pin.name && vm?.playing">
+          <span class="crate" aria-hidden="true">
+            <span class="crate-disc"></span>
+            <span class="crate-ic" [style.background]="'linear-gradient(135deg, ' + pin.color + ', ' + pin.color + '99)'"><mat-icon>{{ pin.icon }}</mat-icon></span>
+            @if (ctx === pin.name) { <span class="crate-eq"><span class="eq" [class.paused]="!vm?.playing"><i></i><i></i><i></i></span></span> }
+          </span>
+          <div class="label"><b>{{ pin.name }}</b><small>{{ ctx === pin.name ? (vm?.playing ? 'Playing now' : 'Paused') : pin.sub }}</small></div>
+        </a>
+      }
       @for (p of playlists; track p) {
-        <a class="lib-item" [routerLink]="['/playlist', p.name]" routerLinkActive="active" [title]="p.name">
-          <img appCover [src]="p.imageUrl" alt="" loading="lazy">
-          <div class="label"><b>{{ p.name }}</b><small>Playlist · {{ p.songCount }} {{ p.songCount === 1 ? 'song' : 'songs' }}</small></div>
+        <!-- record crate: each playlist is a sleeve with its record behind it, edged in the playlist's colour -->
+        <a class="lib-item" [routerLink]="['/playlist', p.name]" routerLinkActive="active" [title]="p.name"
+          [style.--pc]="p.color || '#ff9f1c'" [class.live]="ctx === p.name" [class.playing]="ctx === p.name && vm?.playing">
+          <span class="crate" aria-hidden="true">
+            <span class="crate-disc"></span>
+            <img appCover [src]="p.imageUrl" alt="" loading="lazy">
+            @if (ctx === p.name) { <span class="crate-eq"><span class="eq" [class.paused]="!vm?.playing"><i></i><i></i><i></i></span></span> }
+          </span>
+          <div class="label"><b>{{ p.name }}</b><small>{{ ctx === p.name ? (vm?.playing ? 'Playing now' : 'Paused') : 'Playlist · ' + p.songCount + ' ' + (p.songCount === 1 ? 'song' : 'songs') }}</small></div>
         </a>
       }
     </div>
 
-    <!-- desktop / tablet: a slim button under the library, so it never squeezes the playlists -->
-    @if (canInstall) {
-      <button type="button" class="side-install" (click)="install()" title="Install app">
-        <mat-icon>install_desktop</mat-icon><span class="label">Install app</span>
-      </button>
-    }
+    <!-- web: "You" at the bottom opens the profile panel (Install app, Share, history, About live there) -->
+    <button type="button" class="side-you" (click)="openYou()" title="Your Dhun" aria-haspopup="dialog">
+      <span class="side-you-av"><mat-icon>person</mat-icon></span>
+      <span class="label"><b>You</b><small>Guest · this device</small></span>
+    </button>
   </nav>
 
   <main class="main" id="main"><router-outlet></router-outlet></main>
 
   <app-player-bar></app-player-bar>
 </div>
+
+<!-- "Your Dhun" profile panel (opened from the phone header or the web sidebar) -->
+<app-you-sheet></app-you-sheet>

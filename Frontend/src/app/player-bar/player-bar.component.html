@@ -56,7 +56,7 @@
             <button type="button" class="icon-btn" (click)="expand()" aria-label="Full screen" title="Full screen"><mat-icon>open_in_full</mat-icon></button>
           </div>
           <!-- phones: thin progress line under the mini player -->
-          <div class="mini-progress" aria-hidden="true"><i [style.width.%]="pct(vm.time, vm.duration)"></i></div>
+          <div class="mini-progress" aria-hidden="true"><i [style.transform]="'scaleX(' + pct(vm.time, vm.duration) / 100 + ')'"></i></div>
         }
       </footer>
     }
