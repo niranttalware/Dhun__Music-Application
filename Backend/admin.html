@@ -414,6 +414,60 @@
     #songsPanel, #plPanel { border-left: 0; border-right: 0; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20, 18, 42, .6); }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* =====================================================================
+     PERFORMANCE (same fixes as the app). Measured with the CPU slowed 4x: the admin page kept the
+     processor 57-100% busy and took over 2 s to open Songs. Causes: live blur behind very tall glass
+     panels (the Songs panel is ~37,000px with 538 rows), a drifting background layer 150% of the screen,
+     and a pulsing glow. Same look, made cheap: near-solid panels, a still background, a still glow.
+     ===================================================================== */
+  /* live blur -> near-solid backgrounds */
+  .topbar, .stat, .panel, .qa, .login, .modal, .toast, .overlay, .drop {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .topbar { background: linear-gradient(180deg, rgb(15, 13, 36), rgba(15, 13, 36, .97)) !important; }
+  .stat, .panel, .qa, .login { background: rgba(26, 22, 56, .9); }
+  .qa:hover { background: rgba(36, 31, 72, .95); }
+  .modal { background: rgb(24, 21, 50); }
+  .toast { background: rgb(26, 22, 56); }
+  .overlay { background: rgba(5, 4, 15, .72); }
+
+  /* The page background used "background-attachment: fixed", which repaints the whole page on every scroll step.
+     The same gradients now sit on a fixed layer behind the page (body::after), with the stars (body::before) above it.
+     The glow keeps its colours but stops drifting, and fits the screen (spots converted from the 150% layer). */
+  body { background: #0a0918; }
+  body::after {
+    inset: 0; animation: none; z-index: -2;
+    background:
+      radial-gradient(42% 36% at 17% 20%, rgba(255, 159, 28, .10), transparent 70%),
+      radial-gradient(39% 36% at 83% 68%, rgba(255, 94, 126, .09), transparent 70%),
+      radial-gradient(36% 33% at 47% 107%, rgba(124, 92, 255, .11), transparent 70%),
+      radial-gradient(1100px 620px at 108% -12%, rgba(255, 94, 126, .14), transparent 60%),
+      radial-gradient(1000px 680px at -12% 112%, rgba(255, 159, 28, .12), transparent 60%),
+      linear-gradient(180deg, #0f0c28 0%, #0a0918 100%);
+  }
+  /* pulsing logo glow -> still glow (box-shadow animations repaint every frame) */
+  .logo { animation: none; box-shadow: 0 8px 26px rgba(255, 140, 50, .4); }
+  /* the big Songs panel no longer replays its entrance animation each time the tab opens */
+  #songsPanel, #plPanel { animation: none; }
+  /* loading placeholders: a gentle fade (GPU) instead of a moving gradient that repaints every frame */
+  @keyframes fade-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .skel, .storage.loading .meter i { animation: fade-pulse 1.2s ease-in-out infinite; background-size: auto; }
+  /* songs table: fixed column widths, so 538 rows don't each get measured to size the columns */
+  @media (min-width: 641px) {
+    #songsPanel table { table-layout: fixed; }
+    #songsPanel th:nth-child(2) { width: 220px; }
+    #songsPanel th:nth-child(3) { width: 90px; }
+    #songsPanel th:nth-child(4) { width: 120px; }
+    #songsPanel td:nth-child(1) .song { min-width: 0; }
+    #songsPanel .song > div:last-child { min-width: 0; }
+    #songsPanel .song b, #songsPanel .song small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #songsPanel td:nth-child(2) .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+  }
+  /* phones: song rows are cards; ones off screen are skipped until you scroll to them */
+  @media (max-width: 640px) {
+    #songsPanel tbody tr { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+  }
 </style>
 </head>
 <body>
